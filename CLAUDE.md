@@ -46,6 +46,8 @@ npm test           # Jest (jest-expo) unit tests in src/**/__tests__
 - On a physical iPhone, Expo Go requires the CLI (`npx expo login`) and the Expo Go app to be signed in to the same Expo account. Expo Go has no GitHub sign-in, so an account created through GitHub needs a password first (expo.dev → Forgot password). Then open `exp://<Mac LAN IP>:8081` in Safari, or pick the server under Development servers in Expo Go.
 - `npx expo start --ios` can crash after opening the app when macOS denies its AppleScript call to focus Simulator. Workaround: `npx expo start`, then `xcrun simctl openurl booted exp://127.0.0.1:8081`.
 
+- `rive/pipoca/`: Rive CLI prototype of Pipoca (not wired into the app yet). `scene.rml` holds the same shapes as `Mascot.tsx` (imported once from `rive/pipoca.svg` with `rive svg`, then hand-edited; edit the `.rml` directly from now on). View model `Pipoca`: `happy` (bool), `wave` (bool), `hop` (trigger); tapping the dog fires `hop` itself. Layers Body / Face (with a blink) / Paw / Hop. CLI: `brew install --cask rive-app/tap/rive-cli`; run commands from `rive/pipoca` with `DO_NOT_TRACK=1`; check with `rive . --verify` and `rive inspect . --summary`; `rive .` opens the live preview. Headless `--pointer` coordinates are in artboard units (200×200), not viewport pixels. Saving a `.riv` needs `rive login`; free exports show a Rive splash until the $9/month plan. `rive/pipoca-preview.gif` is a rendered demo.
+
 On web, react-native-svg forwards unknown props to the DOM, so hide icons from screen readers with `aria-hidden` on a wrapping `View`, not RN accessibility props on `<Svg>`.
 
 ## Milestone 1 (done)

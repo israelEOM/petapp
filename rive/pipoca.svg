@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Pipoca, same shapes and colours as src/components/Mascot.tsx (200x200 grid).
+       Groups exist so each moving part pivots in the right place:
+       Bob (centre, idle bob / happy jump) > Squash (feet, hop squash) > Art (back to grid coords). -->
+  <ellipse id="Shadow" cx="100" cy="188" rx="48" ry="7" fill="#1F1B3A" fill-opacity="0.08"/>
+  <g id="Bob" transform="translate(100 100)">
+    <g id="Squash" transform="translate(0 70)">
+      <g id="Art" transform="translate(-100 -170)">
+        <!-- ears pivot near where they meet the head -->
+        <g id="EarL" transform="translate(62.36 49.96) rotate(18)">
+          <ellipse cx="0" cy="40" rx="22" ry="40" fill="#A8683F"/>
+        </g>
+        <g id="EarR" transform="translate(137.64 49.96) rotate(-18)">
+          <ellipse cx="0" cy="40" rx="22" ry="40" fill="#A8683F"/>
+        </g>
+        <circle id="Head" cx="100" cy="105" r="62" fill="#F4B77E"/>
+        <ellipse id="Muzzle" cx="100" cy="134" rx="36" ry="26" fill="#FFE8D1"/>
+
+        <g id="EyeL" transform="translate(78 102)">
+          <g id="EyeLDot">
+            <circle cx="0" cy="0" r="9" fill="#1F1B3A"/>
+            <circle cx="3" cy="-3" r="3" fill="#FFFFFF"/>
+          </g>
+          <path id="EyeLArc" d="M-8 0 Q0 -10 8 0" stroke="#1F1B3A" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </g>
+        <g id="EyeR" transform="translate(122 102)">
+          <g id="EyeRDot">
+            <circle cx="0" cy="0" r="9" fill="#1F1B3A"/>
+            <circle cx="3" cy="-3" r="3" fill="#FFFFFF"/>
+          </g>
+          <path id="EyeRArc" d="M-8 0 Q0 -10 8 0" stroke="#1F1B3A" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <circle id="CheekL" cx="64" cy="124" r="8" fill="#FF8A8A" fill-opacity="0.45"/>
+        <circle id="CheekR" cx="136" cy="124" r="8" fill="#FF8A8A" fill-opacity="0.45"/>
+        <ellipse id="Nose" cx="100" cy="123" rx="10" ry="7" fill="#1F1B3A"/>
+
+        <g id="MouthNeutral">
+          <path d="M88 138 Q100 148 112 138" stroke="#1F1B3A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M95 143 Q100 157 105 143Z" fill="#FF6F7D"/>
+        </g>
+        <g id="MouthHappy">
+          <path d="M84 134 Q100 158 116 134Z" fill="#1F1B3A"/>
+          <path d="M92 144 Q100 156 108 144Z" fill="#FF6F7D"/>
+        </g>
+
+        <!-- waving paw pivots at its wrist -->
+        <g id="Paw" transform="translate(150 176)">
+          <ellipse cx="15" cy="-16" rx="18" ry="22" fill="#F4B77E"/>
+          <circle cx="8" cy="-28" r="4" fill="#E39A5C"/>
+          <circle cx="18" cy="-30" r="4" fill="#E39A5C"/>
+          <circle cx="26" cy="-24" r="4" fill="#E39A5C"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

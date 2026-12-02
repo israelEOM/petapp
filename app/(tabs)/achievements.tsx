@@ -67,14 +67,13 @@ export default function Achievements() {
         <View style={styles.levelRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.levelKicker}>Nível {level.level}</Text>
-            <Text style={styles.levelName}>{level.name}</Text>
+            <Text style={styles.levelName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {level.name}
+            </Text>
             <Text style={styles.levelXp}>
               {fmt(level.into)} / {fmt(level.needed)} XP
             </Text>
           </View>
-          <Pressable onPress={() => router.push('/share')} accessibilityRole="button" accessibilityLabel="Compartilhar card" style={styles.shareBtn}>
-            <Icon name="share-up" size={22} color={colors.yellow} />
-          </Pressable>
           <Pressable onPress={() => reactMascot('hop')} accessibilityRole="button" accessibilityLabel="Pipoca" hitSlop={4}>
             <Mascot size={84} follow mood="happy" shadow={false} />
           </Pressable>
@@ -85,7 +84,18 @@ export default function Achievements() {
           fillColor={colors.yellow}
           accessibilityLabel={`${level.into} de ${level.needed} XP para o próximo nível`}
         />
-        <Text style={styles.levelTotal}>{fmt(xp)} XP no total</Text>
+        <View style={styles.levelFooter}>
+          <Text style={styles.levelTotal}>{fmt(xp)} XP no total</Text>
+          <Pressable
+            onPress={() => router.push('/share')}
+            accessibilityRole="button"
+            accessibilityLabel="Compartilhar card"
+            style={({ pressed }) => [styles.shareBtn, pressed && { opacity: 0.8 }]}
+          >
+            <Icon name="share-up" size={18} color={colors.primary} />
+            <Text style={styles.shareText}>Compartilhar</Text>
+          </Pressable>
+        </View>
       </View>
 
       {pet && (
@@ -301,7 +311,8 @@ function AccountCard() {
 }
 
 const styles = StyleSheet.create({
-  shareBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  shareBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.yellow },
+  shareText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary },
   accountRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   accountIcon: {
     width: 44,
@@ -321,7 +332,8 @@ const styles = StyleSheet.create({
   levelKicker: { fontFamily: fonts.bold, fontSize: 13, color: '#E4DEFF' },
   levelName: { fontFamily: fonts.display, fontSize: 24, color: '#FFFFFF' },
   levelXp: { fontFamily: fonts.black, fontSize: 14, color: '#FFFFFF' },
-  levelTotal: { fontFamily: fonts.bold, fontSize: 12, color: '#E4DEFF' },
+  levelTotal: { flex: 1, fontFamily: fonts.bold, fontSize: 12, color: '#E4DEFF' },
+  levelFooter: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 12 },
   streakHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { NativeModules, Platform, Pressable, StyleSheet, Text, TurboModuleRegistry, View, type LayoutChangeEvent } from 'react-native';
+import { NativeModules, PixelRatio, Platform, Pressable, StyleSheet, Text, TurboModuleRegistry, View, type LayoutChangeEvent } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -16,7 +16,7 @@ import { usePetStore } from '@/store/usePetStore';
 import { useIsPlus } from '@/store/usePlus';
 import { colors, fonts } from '@/theme';
 
-type Capture = (ref: unknown, options: { format: 'png'; quality: number; result: 'tmpfile'; width: number; height: number }) => Promise<string>;
+type Capture = (ref: unknown, options: { format: 'jpg'; quality: number; result: 'tmpfile'; width: number; height: number }) => Promise<string>;
 type Share = (uri: string, options: { mimeType: string }) => Promise<void>;
 
 /** The native modules arrive with a new dev build; older builds still open the screen. */
@@ -78,8 +78,10 @@ export default function Share() {
     const native = loadNative();
     if (!native) return setNotice('Atualize o app para compartilhar');
     try {
-      const uri = await native.capture(cardRef.current, { format: 'png', quality: 1, result: 'tmpfile', width: CARD_W * 3, height: CARD_H * 3 });
-      await native.share(uri, { mimeType: 'image/png' });
+      // view-shot multiplies width/height by the pixel ratio, so divide to get 1080x1920 (Stories) on every phone.
+      const k = 3 / PixelRatio.get();
+      const uri = await native.capture(cardRef.current, { format: 'jpg', quality: 0.9, result: 'tmpfile', width: CARD_W * k, height: CARD_H * k });
+      await native.share(uri, { mimeType: 'image/jpeg' });
       setNotice('');
     } catch {
       setNotice('Não deu para compartilhar agora. Tente de novo.');

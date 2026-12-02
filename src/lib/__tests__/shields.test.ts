@@ -1,6 +1,6 @@
 import type { DayLog } from '@/store/types';
 import { addDays } from '../dates';
-import { SHIELD_CAP, shieldId, shieldStock, shieldToUse } from '../shields';
+import { SHIELD_CAP, shieldCheckReady, shieldId, shieldStock, shieldToUse } from '../shields';
 
 // stableUuid hashes with expo-crypto; use Node's sha256 so ids are real and deterministic.
 jest.mock('expo-crypto', () => ({
@@ -89,6 +89,22 @@ describe('shieldToUse', () => {
     expect(shieldToUse(h.logs, MEALS, h.today, false)).toBeNull();
   });
 
+  it('chains over missed days in a row while the stock lasts', () => {
+    // Plus: 7 complete days ending on Monday 11-09 give stock 2 (1 earned + 1 Monday gift).
+    const plus = days(TUE, 'xxxxxxx.');
+    expect(shieldStock(plus.logs, MEALS, addDays(plus.today, -1), true)).toBe(2);
+    expect(shieldToUse(plus.logs, MEALS, plus.today, true)).toBe(addDays(plus.today, -1));
+    const plus2 = days(TUE, 'xxxxxxxs.');
+    expect(shieldToUse(plus2.logs, MEALS, plus2.today, true)).toBe(addDays(plus2.today, -1));
+
+    // Free: stock 1, so the first missed day is saved and the second breaks the streak.
+    const free = days(TUE, 'xxxxxxx.');
+    expect(shieldStock(free.logs, MEALS, addDays(free.today, -1), false)).toBe(1);
+    expect(shieldToUse(free.logs, MEALS, free.today, false)).toBe(addDays(free.today, -1));
+    const free2 = days(TUE, 'xxxxxxxs.');
+    expect(shieldToUse(free2.logs, MEALS, free2.today, false)).toBeNull();
+  });
+
   it('nothing to save', () => {
     const h = days(TUE, '..');
     expect(shieldToUse(h.logs, MEALS, h.today, true)).toBeNull();
@@ -118,5 +134,22 @@ describe('shieldId', () => {
     expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(await shieldId('pet-1', '2026-11-11')).not.toBe(a);
     expect(await shieldId(null, '2026-11-10')).not.toBe(a);
+  });
+});
+
+describe('shieldCheckReady', () => {
+  const linked = { accounts: true, sessionReady: true, sessionUserId: 'u1', linkedUserId: 'u1', cloudPetId: 'p1', pulledPetId: null };
+  it('solo and unlinked pets check right away', () => {
+    expect(shieldCheckReady({ ...linked, accounts: false })).toBe(true);
+    expect(shieldCheckReady({ ...linked, linkedUserId: null, cloudPetId: null })).toBe(true);
+  });
+  it('a linked pet waits for the first pull', () => {
+    expect(shieldCheckReady(linked)).toBe(false);
+    expect(shieldCheckReady({ ...linked, pulledPetId: 'other' })).toBe(false);
+    expect(shieldCheckReady({ ...linked, pulledPetId: 'p1' })).toBe(true);
+  });
+  it('waits for the session, then checks if signed out (sync never runs)', () => {
+    expect(shieldCheckReady({ ...linked, sessionReady: false, sessionUserId: null })).toBe(false);
+    expect(shieldCheckReady({ ...linked, sessionUserId: null })).toBe(true);
   });
 });

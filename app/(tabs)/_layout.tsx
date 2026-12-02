@@ -5,12 +5,14 @@ import { View } from 'react-native';
 import { AchievementModal } from '@/components/AchievementModal';
 import { TabBar } from '@/components/TabBar';
 import { useMascotEvents } from '@/lib/useMascotEvents';
+import { useShieldCheck } from '@/lib/useShieldCheck';
 import { usePetStore } from '@/store/usePetStore';
 import { colors } from '@/theme';
 
 export default function TabsLayout() {
   const onboarded = usePetStore((s) => s.onboarded);
   useMascotEvents();
+  useShieldCheck();
   if (!onboarded) return <Redirect href="/onboarding" />;
 
   return (

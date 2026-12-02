@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
+import { create } from 'zustand';
 
 import { type Member, type Role, useFamily } from '@/store/useFamily';
 import type { CloudPet } from '@/store/usePetStore';
@@ -35,6 +36,13 @@ let again = false;
 let backoff = 0;
 let channel: RealtimeChannel | null = null;
 let channelPet: string | null = null;
+/**
+ * Pull progress this app session: the pet whose first pull finished (null until then, and again after
+ * the target changes) and a count of finished pulls. Streak shields wait on it so a day another member
+ * completed on their phone isn't shielded before it arrives.
+ */
+export const useSyncStatus = create<{ pulledPetId: string | null; pulls: number }>(() => ({ pulledPetId: null, pulls: 0 }));
+
 /** The shield warning is logged once per app session, not on every push. */
 let shieldWarned = false;
 
@@ -209,6 +217,7 @@ async function run() {
     await push(t.petId);
     await pushFacts(t.petId);
     await pull(t.petId);
+    if (target?.petId === t.petId) useSyncStatus.setState((s) => ({ pulledPetId: t.petId, pulls: s.pulls + 1 }));
     backoff = 0;
   } catch {
     backoff = Math.min(MAX_BACKOFF_MS, backoff ? backoff * 2 : 2_000);
@@ -266,6 +275,7 @@ export function setSyncTarget(next: Target | null) {
   const same = next && target && next.userId === target.userId && next.petId === target.petId;
   if (same) return;
   target = next;
+  useSyncStatus.setState({ pulledPetId: null });
   if (!next) {
     if (timer) clearTimeout(timer);
     timer = null;

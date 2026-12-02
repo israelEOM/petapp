@@ -50,7 +50,9 @@ export function shieldStock(logs: Record<string, DayLog>, meals: number, today: 
 
 /**
  * The day to cover with a shield, if any: yesterday, when it broke a streak that was alive the day
- * before and there's a shield in stock. Two missed days in a row are not saved.
+ * before (complete or itself shielded) and there's a shield in stock. Shields chain: missed days in a
+ * row are each covered, one per day, while the stock lasts, as long as the app checks every day. When
+ * the app wasn't opened in between, two missed days in a row are not saved (only yesterday is checked).
  */
 export function shieldToUse(logs: Record<string, DayLog>, meals: number, today: string, plus: boolean): string | null {
   const yesterday = addDays(today, -1);
@@ -62,3 +64,27 @@ export function shieldToUse(logs: Record<string, DayLog>, meals: number, today: 
 /** Stable id of the shield covering `day`, so two phones saving the same day write one row. */
 export const shieldId = (cloudPetId: string | null, day: string) =>
   stableUuid(`petapp:${cloudPetId ?? 'local'}:${day}|shield`);
+
+export interface ShieldGate {
+  /** accounts configured in this build (Supabase env present) */
+  accounts: boolean;
+  /** session restored from storage (or none) */
+  sessionReady: boolean;
+  sessionUserId: string | null;
+  linkedUserId: string | null;
+  cloudPetId: string | null;
+  /** pet whose first pull of this app session has finished */
+  pulledPetId: string | null;
+}
+
+/**
+ * Whether the local logs can be trusted to look for a missed day. A pet synced with an account waits
+ * for sync's first pull of the session, so a day another member completed on their phone isn't
+ * shielded by mistake. Solo or unlinked pets (or a signed-out phone, where sync never runs) check now.
+ */
+export function shieldCheckReady(g: ShieldGate): boolean {
+  if (!g.accounts || !g.linkedUserId || !g.cloudPetId) return true;
+  if (!g.sessionReady) return false;
+  if (g.sessionUserId !== g.linkedUserId) return true;
+  return g.pulledPetId === g.cloudPetId;
+}

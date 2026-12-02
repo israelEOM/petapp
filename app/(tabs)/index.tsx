@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -71,23 +71,8 @@ export default function Today() {
     const t = setInterval(() => setTod(timeOfDay(new Date())), 60_000);
     return () => clearInterval(t);
   }, []);
-  const canLog = access.canLog;
 
-  // Yesterday broke the streak and a shield is in stock: use it and tell the owner.
-  useFocusEffect(
-    useCallback(() => {
-      if (!canLog) return;
-      // Pipoca's reactions are global, so the bubble may land even if the user already left the tab.
-      usePetStore
-        .getState()
-        .applyShieldIfNeeded(plus)
-        .then((n) => {
-          if (n === null) return;
-          haptic.success();
-          reactMascot('celebrate', { bubble: 'Usei um escudo e salvei nossa sequência de ' + n + ' dias!' });
-        });
-    }, [plus, canLog, reactMascot]),
-  );
+  // Streak shields are used by useShieldCheck (tabs layout); its bubble shows here through useMascot.
 
   if (!pet) return null;
 

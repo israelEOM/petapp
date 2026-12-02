@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -41,6 +42,13 @@ export function AchievementModal() {
     Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: nativeDriver }).start();
   }, [pendingBadge, pop]);
 
+  // Dismiss first so the modal doesn't stay on top of the share screen.
+  const share = () => {
+    const id = badge?.id;
+    dismissBadge();
+    router.push(id ? { pathname: '/share', params: { badge: id } } : '/share');
+  };
+
   return (
     <Modal visible={!!pendingBadge} animationType="fade" transparent statusBarTranslucent onRequestClose={dismissBadge}>
       <View style={[styles.root, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}>
@@ -68,6 +76,7 @@ export function AchievementModal() {
 
         <View style={{ flex: 1 }} />
 
+        <Button label="Compartilhar" variant="secondary" onPress={share} style={styles.button} />
         <Button label="Continuar" variant="yellow" onPress={dismissBadge} style={styles.button} />
       </View>
     </Modal>

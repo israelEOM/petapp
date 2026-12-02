@@ -72,6 +72,9 @@ export default function Achievements() {
               {fmt(level.into)} / {fmt(level.needed)} XP
             </Text>
           </View>
+          <Pressable onPress={() => router.push('/share')} accessibilityRole="button" accessibilityLabel="Compartilhar card" style={styles.shareBtn}>
+            <Icon name="star" size={22} color={colors.yellow} />
+          </Pressable>
           <Pressable onPress={() => reactMascot('hop')} accessibilityRole="button" accessibilityLabel="Pipoca" hitSlop={4}>
             <Mascot size={84} follow mood="happy" shadow={false} />
           </Pressable>
@@ -298,6 +301,7 @@ function AccountCard() {
 }
 
 const styles = StyleSheet.create({
+  shareBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   accountRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   accountIcon: {
     width: 44,

@@ -39,6 +39,7 @@ export default function RootLayout() {
         <Stack.Screen name="pipoca" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="account/sign-in" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="plus" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="share" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="family/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="family/invite" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="family/join" options={{ animation: 'slide_from_right' }} />

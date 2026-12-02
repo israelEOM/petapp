@@ -1,0 +1,51 @@
+{
+  "defaults": {
+    "start": "art/pipoca/video/start-idle.png",
+    "end": "art/pipoca/video/start-idle.png",
+    "duration": 4,
+    "resolution": "480p"
+  },
+  "style": "Every prompt ends with the same style line so the clips match.",
+  "jobs": [
+    {
+      "name": "eat",
+      "prompt": "A small purple food bowl full of kibble appears on the floor in front of the sitting golden puppy. He looks down at it excitedly, leans his head into the bowl and eats, chewing happily with his tail wagging and ears bouncing. Then the bowl vanishes and he sits back up in exactly the starting pose, smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "drink",
+      "prompt": "A small purple water bowl appears on the floor in front of the sitting golden puppy. He leans down and laps the water with his pink tongue, little droplets splashing, tail wagging. Then the bowl vanishes and he sits back up in exactly the starting pose, licking his lips and smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "walk",
+      "prompt": "The sitting golden puppy jumps up excitedly and trots happily in place, legs moving in a bouncy walk cycle, ears flopping and tail wagging, as if out on a fun walk. Then he sits back down in exactly the starting pose, smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "play",
+      "prompt": "A small blue ball bounces in from the side. The sitting golden puppy pounces playfully, bats the ball with his paws and catches it in his mouth, wiggling with joy and tail wagging fast. Then the ball vanishes and he sits back in exactly the starting pose, smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "health",
+      "prompt": "The sitting golden puppy gets a small round bandage placed on his shoulder, flinches a tiny bit, then puffs out his chest proudly with a brave determined face and a little nod. The bandage fades away and he relaxes back into exactly the starting pose, smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "celebrate",
+      "prompt": "The sitting golden puppy jumps up with joy, does a happy spin in the air with ears flying, lands, and wiggles his whole body with a big open-mouth smile while small yellow stars sparkle around him. The stars fade and he sits back down in exactly the starting pose, smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "wave",
+      "prompt": "The sitting golden puppy lifts one front paw and waves hello at the viewer twice, tilting his head with a friendly smile and wagging tail, then puts the paw down and returns to exactly the starting pose. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "oops",
+      "prompt": "The sitting golden puppy's ears droop, he looks down a little sad and lets out a small sigh, then shakes his head, perks his ears back up and returns to exactly the starting pose with a gentle smile at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "hop",
+      "prompt": "The sitting golden puppy does one happy little hop straight up, ears flapping, lands softly with a tiny squash and wags his tail, then settles back into exactly the starting pose, smiling at the viewer. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    },
+    {
+      "name": "idle",
+      "prompt": "The sitting golden puppy stays in place, breathing gently, blinking once, tilting his head slightly, ears swaying softly and tail wagging slowly, then returns to exactly the starting pose. Subtle calm loop. 2D hand-drawn cartoon animation, smooth cel-shaded character animation, same character design throughout, static camera, full body always in frame, plain pure white background, no floor shadow, no text."
+    }
+  ]
+}

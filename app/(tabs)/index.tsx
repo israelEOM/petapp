@@ -375,6 +375,9 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   bubble: {
+    // above Pipoca, whose jumps can rise past the top of his box
+    zIndex: 2,
+    elevation: 3,
     alignSelf: 'flex-start',
     marginLeft: 24,
     maxWidth: '85%',

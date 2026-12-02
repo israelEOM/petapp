@@ -1,0 +1,478 @@
+            <Mesh triangleIndexBytes="BgcICQoLCQsMCAkNCQwNFBUWFBYXFxgZJCUmMzQ1P0BBQkNER0hKSElKUFFSVFVXVVZXAAFYAFhZHB1aOzxeGhtfGxxfHFpfWltfX1tgW1xhYFthXF1iYVxiXV5jYl1jPT5kPj9kP0FkPD1kXjxkY15kFBdlFxllGRplGl9lX2BlYGFmZWBmYWJnZmFnZ2JoY2RpYmNpaGJpQUJqZEFqaWRqQkRqKClrWh1vW1pvJyhwKGtwJidwa2xwIiNxIyRxJCZxJnBxbG1xcGxxHyBybm9yICFyISJyInFybW5ycW1yHR5zHh9zbx1zH3Jzcm9zMTJ0MjN0ODl3OTp3MzV4dDN4NTZ4Njd4dXR4dnV4OHd5d3Z5Nzh5eDd5dnh5U1R6UFJ7UlN7U3p7RUZ8fEZ9e3p9enx9UHt+e31+UH5/Tk+AAX9OgAFPUIABUH+AAX1GgQGBAUeCAX59ggF9gQGCAU5/gwF/foMBfoIBgwFMTYQBTU6EAU6DAYQBR0qFAUpLhQFLTIUBggFHhQGDAYIBhQFMhAGFAYQBgwGFASorhgErLIYBKSqGAWsphgFsa4YBLC2HAS0uhwEuL4cBhgEshwEvMIcBMDGIATF0iAGHATCIAXR1iAFtbIkBbIYBiQGGAYcBiQF1dooBiAF1igGHAYgBigGJAYcBigFbb4sBb26LAVxbiwFubYsBbYkBiwFdXIwBXIsBjAGJAYoBjAGLAYkBjAE6O40BdzqNATtejQF2d40BigF2jQFeXY0BXYwBjQGMAYoBjQETFI4BFGWOAWVmjgFmZ44BZ2iPAY4BZ48BREWQAWlqkAFqRJABaGmQAY8BaJABRXyQARARkQEREpEBEhORAROOAZEBjgGPAZIBkQGOAZIBkAF8kwGPAZABkwGSAY8BkwEOD5QBDxCUARCRAZQBDQ6UAZEBkgGVAZQBkQGVAZIBkwGWAZUBkgGWAXx6lwGTAXyXAZYBkwGXAQYImAEIDZgBDZQBmAGUAZUBmAEEBZkBBQaZAQaYAZkBlQGWAZkBmAGVAZkBAQKaAQIDmgEDBJoBlgGXAZoBmQGWAZoBBJkBmgFUV5sBV1ibAXpUmwGXAXqbAVgBmwEBmgGbAZoBlwGbAQ==" name="Mesh" id="0:31">
+                <ContourMeshVertex x="62" y="235" u="0.621" v="0.959" name="V0">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="45" y="237.5" u="0.588" v="0.964" name="V1">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="28" y="240" u="0.555" v="0.969" name="V2">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="3" y="233" u="0.506" v="0.955" name="V3">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-7" y="223" u="0.486" v="0.936" name="V4">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-19" y="233" u="0.463" v="0.955" name="V5">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-46" y="239" u="0.41" v="0.967" name="V6">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-75" y="232" u="0.354" v="0.953" name="V7">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-87" y="213" u="0.33" v="0.916" name="V8">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-110" y="213" u="0.285" v="0.916" name="V9">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-124" y="207" u="0.258" v="0.904" name="V10">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-130" y="196" u="0.246" v="0.883" name="V11">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-126" y="177" u="0.254" v="0.846" name="V12">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-110" y="164" u="0.285" v="0.82" name="V13">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-120" y="147.5" u="0.266" v="0.788" name="V14">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-130" y="131" u="0.246" v="0.756" name="V15">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-130" y="112.5" u="0.246" v="0.72" name="V16">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-130" y="94" u="0.246" v="0.684" name="V17">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-121" y="79" u="0.264" v="0.654" name="V18">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-103" y="69" u="0.299" v="0.635" name="V19">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-107" y="51" u="0.291" v="0.6" name="V20">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-114" y="50" u="0.277" v="0.598" name="V21">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-117" y="42" u="0.271" v="0.582" name="V22">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-114" y="20" u="0.277" v="0.539" name="V23">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-126" y="11" u="0.254" v="0.521" name="V24">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-113" y="2" u="0.279" v="0.504" name="V25">
+                    <Weight values="1020" indices="769"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-107" y="-16" u="0.291" v="0.469" name="V26">
+                    <Weight values="19890" indices="769"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-110" y="-27" u="0.285" v="0.447" name="V27">
+                    <Weight values="27795" indices="259"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-88" y="-50" u="0.328" v="0.402" name="V28">
+                    <Weight values="198390" indices="66306"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-101" y="-65" u="0.303" v="0.373" name="V29">
+                    <Weight values="15810" indices="515"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-122" y="-68" u="0.262" v="0.367" name="V30">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-125" y="-82" u="0.256" v="0.34" name="V31">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-134" y="-92" u="0.238" v="0.32" name="V32">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-148" y="-97" u="0.211" v="0.311" name="V33">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-160" y="-110" u="0.188" v="0.285" name="V34">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-165" y="-137" u="0.178" v="0.232" name="V35">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-157" y="-154" u="0.193" v="0.199" name="V36">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-163" y="-162" u="0.182" v="0.184" name="V37">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-146" y="-170" u="0.215" v="0.168" name="V38">
+                    <Weight values="255" indices="3"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-126" y="-187" u="0.254" v="0.135" name="V39">
+                    <Weight values="18105" indices="515"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-106" y="-204" u="0.293" v="0.102" name="V40">
+                    <Weight values="3060" indices="770"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-87" y="-206" u="0.33" v="0.098" name="V41">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-73.5" y="-220" u="0.356" v="0.07" name="V42">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-60" y="-234" u="0.383" v="0.043" name="V43">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-31" y="-231" u="0.439" v="0.049" name="V44">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-20" y="-239" u="0.461" v="0.033" name="V45">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="-2" y="-241" u="0.496" v="0.029" name="V46">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="18" y="-232.5" u="0.535" v="0.046" name="V47">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="38" y="-224" u="0.574" v="0.063" name="V48">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="57" y="-224" u="0.611" v="0.063" name="V49">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="76" y="-212.5" u="0.648" v="0.085" name="V50">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="95" y="-201" u="0.686" v="0.107" name="V51">
+                    <Weight values="23715" indices="1026"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="113" y="-199" u="0.721" v="0.111" name="V52">
+                    <Weight values="29835" indices="1026"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="110" y="-188" u="0.715" v="0.133" name="V53">
+                    <Weight values="6375" indices="516"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="125" y="-168" u="0.744" v="0.172" name="V54">
+                    <Weight values="255" indices="4"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="124" y="-145" u="0.742" v="0.217" name="V55">
+                    <Weight values="255" indices="4"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="105" y="-125" u="0.705" v="0.256" name="V56">
+                    <Weight values="255" indices="4"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="99" y="-97" u="0.693" v="0.311" name="V57">
+                    <Weight values="255" indices="4"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="83" y="-87" u="0.662" v="0.33" name="V58">
+                    <Weight values="23970" indices="1026"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="73.5" y="-72.5" u="0.644" v="0.358" name="V59">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="64" y="-58" u="0.625" v="0.387" name="V60">
+                    <Weight values="255" indices="2"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="78" y="-45.5" u="0.652" v="0.411" name="V61">
+                    <Weight values="923100" indices="66562"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="92" y="-33" u="0.68" v="0.436" name="V62">
+                    <Weight values="1067175" indices="131332"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="92" y="-24" u="0.68" v="0.453" name="V63">
+                    <Weight values="750720" indices="132097"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="100" y="-15" u="0.695" v="0.471" name="V64">
+                    <Weight values="18615" indices="1025"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="89" y="-8" u="0.674" v="0.484" name="V65">
+                    <Weight values="531420" indices="132097"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="95" y="17.5" u="0.686" v="0.534" name="V66">
+                    <Weight values="3570" indices="1537"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="101" y="43" u="0.697" v="0.584" name="V67">
+                    <Weight values="23970" indices="1537"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="92" y="50" u="0.68" v="0.598" name="V68">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="88" y="67" u="0.672" v="0.631" name="V69">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="100" y="69" u="0.695" v="0.635" name="V70">
+                    <Weight values="2043570" indices="394497"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="117" y="40" u="0.729" v="0.578" name="V71">
+                    <Weight values="255" indices="6"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="118" y="16" u="0.73" v="0.531" name="V72">
+                    <Weight values="255" indices="6"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="126" y="6" u="0.746" v="0.512" name="V73">
+                    <Weight values="255" indices="6"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="147" y="24" u="0.787" v="0.547" name="V74">
+                    <Weight values="255" indices="6"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="155.5" y="43.5" u="0.804" v="0.585" name="V75">
+                    <Weight values="255" indices="6"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="164" y="63" u="0.82" v="0.623" name="V76">
+                    <Weight values="3570" indices="1286"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="157" y="81" u="0.807" v="0.658" name="V77">
+                    <Weight values="26010" indices="1541"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="150" y="99" u="0.793" v="0.693" name="V78">
+                    <Weight values="255" indices="5"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="154" y="107" u="0.801" v="0.709" name="V79">
+                    <Weight values="255" indices="5"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="135" y="132" u="0.764" v="0.758" name="V80">
+                    <Weight values="5865" indices="261"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="136" y="140" u="0.766" v="0.773" name="V81">
+                    <Weight values="23460" indices="261"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="119.5" y="145.5" u="0.733" v="0.784" name="V82">
+                    <Weight values="17850" indices="1281"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="103" y="151" u="0.701" v="0.795" name="V83">
+                    <Weight values="1020" indices="1281"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="97" y="161" u="0.689" v="0.814" name="V84">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="119" y="181" u="0.732" v="0.854" name="V85">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="116" y="205" u="0.727" v="0.9" name="V86">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="98" y="213" u="0.691" v="0.916" name="V87">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="78" y="212" u="0.652" v="0.914" name="V88">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <ContourMeshVertex x="74" y="228" u="0.645" v="0.945" name="V89">
+                    <Weight values="255" indices="1"/>
+                </ContourMeshVertex>
+                <MeshVertex x="-76.714" y="-54" u="0.35" v="0.395" name="V90">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-47.429" y="-54" u="0.407" v="0.395" name="V91">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-18.143" y="-54" u="0.465" v="0.395" name="V92">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="11.143" y="-54" u="0.522" v="0.395" name="V93">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="40.429" y="-54" u="0.579" v="0.395" name="V94">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-76.714" y="-24" u="0.35" v="0.453" name="V95">
+                    <Weight values="32895" indices="258"/>
+                </MeshVertex>
+                <MeshVertex x="-47.429" y="-24" u="0.407" v="0.453" name="V96">
+                    <Weight values="32895" indices="258"/>
+                </MeshVertex>
+                <MeshVertex x="-18.143" y="-24" u="0.465" v="0.453" name="V97">
+                    <Weight values="32895" indices="258"/>
+                </MeshVertex>
+                <MeshVertex x="11.143" y="-24" u="0.522" v="0.453" name="V98">
+                    <Weight values="32895" indices="258"/>
+                </MeshVertex>
+                <MeshVertex x="40.429" y="-24" u="0.579" v="0.453" name="V99">
+                    <Weight values="32895" indices="258"/>
+                </MeshVertex>
+                <MeshVertex x="69.714" y="-24" u="0.636" v="0.453" name="V100">
+                    <Weight values="32895" indices="258"/>
+                </MeshVertex>
+                <MeshVertex x="-76.714" y="6" u="0.35" v="0.512" name="V101">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-47.429" y="6" u="0.407" v="0.512" name="V102">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-18.143" y="6" u="0.465" v="0.512" name="V103">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="11.143" y="6" u="0.522" v="0.512" name="V104">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="40.429" y="6" u="0.579" v="0.512" name="V105">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="69.714" y="6" u="0.636" v="0.512" name="V106">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-88" y="-186" u="0.328" v="0.137" name="V107">
+                    <Weight values="1530" indices="770"/>
+                </MeshVertex>
+                <MeshVertex x="-88.4" y="-160" u="0.327" v="0.188" name="V108">
+                    <Weight values="2295" indices="770"/>
+                </MeshVertex>
+                <MeshVertex x="-88.8" y="-134" u="0.327" v="0.238" name="V109">
+                    <Weight values="3060" indices="770"/>
+                </MeshVertex>
+                <MeshVertex x="-89.2" y="-108" u="0.326" v="0.289" name="V110">
+                    <Weight values="4080" indices="770"/>
+                </MeshVertex>
+                <MeshVertex x="-89.6" y="-82" u="0.325" v="0.34" name="V111">
+                    <Weight values="4845" indices="770"/>
+                </MeshVertex>
+                <MeshVertex x="-106" y="-167" u="0.293" v="0.174" name="V112">
+                    <Weight values="1785" indices="515"/>
+                </MeshVertex>
+                <MeshVertex x="-106" y="-138" u="0.293" v="0.23" name="V113">
+                    <Weight values="1785" indices="515"/>
+                </MeshVertex>
+                <MeshVertex x="-106" y="-109" u="0.293" v="0.287" name="V114">
+                    <Weight values="1785" indices="515"/>
+                </MeshVertex>
+                <MeshVertex x="-106" y="-80" u="0.293" v="0.344" name="V115">
+                    <Weight values="1785" indices="515"/>
+                </MeshVertex>
+                <MeshVertex x="74" y="-192" u="0.645" v="0.125" name="V116">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="74.8" y="-165.8" u="0.646" v="0.176" name="V117">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="75.6" y="-139.6" u="0.648" v="0.227" name="V118">
+                    <Weight values="1275" indices="1026"/>
+                </MeshVertex>
+                <MeshVertex x="76.4" y="-113.4" u="0.649" v="0.279" name="V119">
+                    <Weight values="2295" indices="1026"/>
+                </MeshVertex>
+                <MeshVertex x="92.5" y="-166.5" u="0.681" v="0.175" name="V120">
+                    <Weight values="4590" indices="516"/>
+                </MeshVertex>
+                <MeshVertex x="93" y="-133" u="0.682" v="0.24" name="V121">
+                    <Weight values="3570" indices="516"/>
+                </MeshVertex>
+                <MeshVertex x="86.511" y="131.075" u="0.669" v="0.756" name="V122">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="102.17" y="134.358" u="0.7" v="0.762" name="V123">
+                    <Weight values="17085" indices="1281"/>
+                </MeshVertex>
+                <MeshVertex x="90.553" y="98.664" u="0.677" v="0.693" name="V124">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="103.277" y="101.332" u="0.702" v="0.698" name="V125">
+                    <Weight values="31620" indices="261"/>
+                </MeshVertex>
+                <MeshVertex x="116" y="104" u="0.727" v="0.703" name="V126">
+                    <Weight values="255" indices="5"/>
+                </MeshVertex>
+                <MeshVertex x="128.723" y="106.668" u="0.751" v="0.708" name="V127">
+                    <Weight values="255" indices="5"/>
+                </MeshVertex>
+                <MeshVertex x="141.447" y="109.336" u="0.776" v="0.714" name="V128">
+                    <Weight values="255" indices="5"/>
+                </MeshVertex>
+                <MeshVertex x="109.277" y="71.332" u="0.713" v="0.639" name="V129">
+                    <Weight values="1988490" indices="67077"/>
+                </MeshVertex>
+                <MeshVertex x="122" y="74" u="0.738" v="0.645" name="V130">
+                    <Weight values="25500" indices="1541"/>
+                </MeshVertex>
+                <MeshVertex x="134.723" y="76.668" u="0.763" v="0.65" name="V131">
+                    <Weight values="25500" indices="1541"/>
+                </MeshVertex>
+                <MeshVertex x="147.447" y="79.336" u="0.788" v="0.655" name="V132">
+                    <Weight values="25500" indices="1541"/>
+                </MeshVertex>
+                <MeshVertex x="136.177" y="45.505" u="0.766" v="0.589" name="V133">
+                    <Weight values="255" indices="6"/>
+                </MeshVertex>
+                <MeshVertex x="-49" y="-186" u="0.404" v="0.137" name="V134">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-3" y="-186" u="0.494" v="0.137" name="V135">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="43" y="-186" u="0.584" v="0.137" name="V136">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-26" y="-146" u="0.449" v="0.215" name="V137">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="20" y="-146" u="0.539" v="0.215" name="V138">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-49" y="-106" u="0.404" v="0.293" name="V139">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-3" y="-106" u="0.494" v="0.293" name="V140">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="43" y="-106" u="0.584" v="0.293" name="V141">
+                    <Weight values="255" indices="2"/>
+                </MeshVertex>
+                <MeshVertex x="-49" y="54" u="0.404" v="0.605" name="V142">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-3" y="54" u="0.494" v="0.605" name="V143">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="43" y="54" u="0.584" v="0.605" name="V144">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-72" y="94" u="0.359" v="0.684" name="V145">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-26" y="94" u="0.449" v="0.684" name="V146">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="20" y="94" u="0.539" v="0.684" name="V147">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-95" y="134" u="0.314" v="0.762" name="V148">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-49" y="134" u="0.404" v="0.762" name="V149">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-3" y="134" u="0.494" v="0.762" name="V150">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="43" y="134" u="0.584" v="0.762" name="V151">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-72" y="174" u="0.359" v="0.84" name="V152">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="-26" y="174" u="0.449" v="0.84" name="V153">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="20" y="174" u="0.539" v="0.84" name="V154">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <MeshVertex x="66" y="174" u="0.629" v="0.84" name="V155">
+                    <Weight values="255" indices="1"/>
+                </MeshVertex>
+                <Skin xx="1" xy="0" yx="0" yy="1" tx="256" ty="256" name="Skin">
+                    <Tendon boneId="0:40" xx="0" xy="-1" yx="1" yy="0" tx="252" ty="470" name="Body"/>
+                    <Tendon boneId="0:41" xx="0" xy="-1" yx="1" yy="0" tx="252" ty="232" name="Head"/>
+                    <Tendon boneId="0:43" xx="-0.173" xy="0.985" yx="-0.985" yy="-0.173" tx="158" ty="70" name="EarL"/>
+                    <Tendon boneId="0:45" xx="0.147" xy="0.989" yx="-0.989" yy="0.147" tx="340" ty="64" name="EarR"/>
+                    <Tendon boneId="0:46" xx="0.19" xy="-0.982" yx="0.982" yy="0.19" tx="366" ty="392" name="Tail1"/>
+                    <Tendon boneId="0:47" xx="0.22" xy="-0.975" yx="0.975" yy="0.22" tx="378" ty="330" name="Tail2"/>
+                </Skin>
+            </Mesh>

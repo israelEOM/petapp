@@ -1,0 +1,13 @@
+        <RootBone x="252" y="470" length="238" rotation="-1.571" name="Body" id="0:40">
+            <Bone length="190" rotation="0" name="Head" id="0:41">
+                <Bone length="98.082" rotation="-1.86" name="EarLStem" id="0:42">
+                    <Bone length="115.741" rotation="-1.108" name="EarL" id="0:43"/>
+                </Bone>
+                <Bone length="90.708" rotation="1.816" name="EarRStem" id="0:44">
+                    <Bone length="109.179" rotation="1.179" name="EarR" id="0:45"/>
+                </Bone>
+            </Bone>
+        </RootBone>
+        <RootBone x="366" y="392" length="63.151" rotation="-1.38" name="Tail1" id="0:46">
+            <Bone length="63.561" rotation="0.031" name="Tail2" id="0:47"/>
+        </RootBone>

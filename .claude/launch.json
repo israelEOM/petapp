@@ -14,6 +14,36 @@
         "8081"
       ],
       "port": 8081
+    },
+    {
+      "name": "dev-client",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "npx",
+        "expo",
+        "start",
+        "--dev-client",
+        "--clear",
+        "--port",
+        "8081"
+      ],
+      "port": 8081
+    },
+    {
+      "name": "dev-client-8083",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "npx",
+        "expo",
+        "start",
+        "--dev-client",
+        "--clear",
+        "--port",
+        "8083"
+      ],
+      "port": 8083
     }
   ]
 }

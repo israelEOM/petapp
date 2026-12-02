@@ -78,6 +78,13 @@ describe('meal patterns', () => {
   });
 });
 
+describe('synthetic history', () => {
+  it('ignores activities stamped at noon of their day', () => {
+    const list = [1, 2, 3, 4, 5, 6].map((d) => act('food', addDays(TODAY, -d), '12:00'));
+    expect(findPatterns(toMap(list), pet, 1, ['12:00'], TODAY, [])).toEqual([]);
+  });
+});
+
 describe('walk pattern', () => {
   it('finds the usual hour', () => {
     const list = [-1, -2, -3, -4, -5].map((d, i) => act('walk', addDays(TODAY, d), i % 2 ? '17:50' : '18:20'));

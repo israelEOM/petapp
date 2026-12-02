@@ -1,5 +1,5 @@
 import type { Activity, Pet } from '@/store/types';
-import { deriveLogs, isLive } from './activities';
+import { deriveLogs, isLive, noonOf } from './activities';
 import { addDays } from './dates';
 import { streakDay } from './gamification';
 import { formatTime } from './reminders';
@@ -106,7 +106,10 @@ export function findPatterns(
   hidden: string[],
 ): Pattern[] {
   const from = addDays(today, -(WINDOW_DAYS - 1));
-  const recent = Object.values(activities).filter((a) => routine(a) && a.day >= from && a.day <= today);
+  // Migrated or uploaded history is stamped at exactly noon of its day: not a real time, so skip it.
+  const recent = Object.values(activities).filter(
+    (a) => routine(a) && a.day >= from && a.day <= today && a.createdAt !== noonOf(a.day),
+  );
   const found = [
     mealPattern(recent, pet, meals, savedMealTimes),
     walkPattern(recent),

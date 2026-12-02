@@ -306,6 +306,7 @@ export const usePetStore = create<PetState>()(
             // the next pull brings this pet's facts
             facts: {},
             factsOutbox: [],
+            hiddenPatterns: [],
           };
         }),
 

@@ -11,18 +11,11 @@ import {
 import type { MascotAction, MascotMood } from '@/lib/mascot';
 import type { Play } from './Mascot';
 
-// Exported from rive/pipoca with `rive . --publish` (see CLAUDE.md).
+// Built from rive/pipoca2 with `rive . --publish` and copied here (see CLAUDE.md).
 const PIPOCA = require('../../assets/rive/pipoca.riv');
 
-/**
- * Triggers the current .riv has. The new Pipoca adds one trigger per action (eat, drink, walk,
- * play, health, celebrate, levelUp, oops, perk); until then every action plays `hop`. Add names
- * here as the file gains them.
- */
-const RIVE_TRIGGERS = ['hop'] as const;
-type RiveTrigger = (typeof RIVE_TRIGGERS)[number];
-const triggerFor = (action: MascotAction): RiveTrigger =>
-  (RIVE_TRIGGERS as readonly string[]).includes(action) ? (action as RiveTrigger) : 'hop';
+/** Every action except `wave` (a boolean) is a trigger of the same name in the file. */
+type RiveTrigger = Exclude<MascotAction, 'wave'>;
 
 interface RiveMascotProps {
   size: number;
@@ -34,35 +27,60 @@ interface RiveMascotProps {
 }
 
 /**
- * Pipoca drawn by the Rive runtime. Only imported where the native module exists
- * (see `Mascot`). The file's view model "Pipoca" has `happy`, `wave` and the `hop`
- * trigger; tapping the dog hops on its own.
+ * Pipoca drawn by the Rive runtime (rive/pipoca2: the painted puppy, skinned to bones, with one
+ * drawing per action). Only imported where the native module exists (see `Mascot`).
+ * View model "Pipoca": booleans happy, wave, worried, sad, sleepy; one trigger per action.
+ * Tapping the dog hops on its own.
  */
 export function RiveMascot({ size, mood, wave, play, fallback }: RiveMascotProps) {
   const { riveFile, error } = useRiveFile(PIPOCA);
   const { instance } = useViewModelInstance(riveFile, { async: true });
-  const happyProp = useRiveBoolean('happy', instance);
+
+  const moods = {
+    happy: useRiveBoolean('happy', instance),
+    worried: useRiveBoolean('worried', instance),
+    sad: useRiveBoolean('sad', instance),
+    sleepy: useRiveBoolean('sleepy', instance),
+  };
   const waveProp = useRiveBoolean('wave', instance);
-  const { trigger: hop } = useRiveTrigger('hop', instance);
-  const triggers: Record<RiveTrigger, () => void> = { hop };
+  const triggers: Record<RiveTrigger, () => void> = {
+    eat: useRiveTrigger('eat', instance).trigger,
+    drink: useRiveTrigger('drink', instance).trigger,
+    walk: useRiveTrigger('walk', instance).trigger,
+    play: useRiveTrigger('play', instance).trigger,
+    health: useRiveTrigger('health', instance).trigger,
+    celebrate: useRiveTrigger('celebrate', instance).trigger,
+    levelUp: useRiveTrigger('levelUp', instance).trigger,
+    oops: useRiveTrigger('oops', instance).trigger,
+    hop: useRiveTrigger('hop', instance).trigger,
+    perk: useRiveTrigger('perk', instance).trigger,
+  };
 
-  const happy = mood === 'happy';
   useEffect(() => {
-    if (instance) happyProp.setValue(happy);
+    if (!instance) return;
+    for (const [name, prop] of Object.entries(moods)) prop.setValue(mood === name);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setValue is stable per instance
-  }, [instance, happy]);
+  }, [instance, mood]);
 
   useEffect(() => {
-    if (instance) waveProp.setValue(wave || play.action === 'wave');
+    if (instance) waveProp.setValue(wave);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [instance, wave, play.action]);
+  }, [instance, wave]);
 
-  // Fire the action's trigger whenever the play key changes, but not on mount.
+  // Fire the action's trigger whenever the play key changes, but not on mount. A `wave`
+  // action holds the wave drawing for its length, like the painted fallback.
   const lastKey = useRef(play.key);
   useEffect(() => {
     if (!instance || lastKey.current === play.key) return;
     lastKey.current = play.key;
-    if (play.action && play.action !== 'wave') triggers[triggerFor(play.action)]();
+    const action = play.action;
+    if (!action) return;
+    if (action === 'wave') {
+      waveProp.setValue(true);
+      const t = setTimeout(() => waveProp.setValue(wave), 1400);
+      return () => clearTimeout(t);
+    }
+    triggers[action]();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instance, play.key]);
 

@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
+import { SCENE_IMAGE } from '@/components/sceneImages';
 import { PetAvatar } from '@/components/PetAvatar';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { dateKey, formatShort } from '@/lib/dates';
-import { XP, completedTasks, countRun, emptyLog, isComplete } from '@/lib/gamification';
+import { XP, completedTasks, levelInfo, countRun, emptyLog, isComplete, streakDay } from '@/lib/gamification';
 import { dueLabel, healthIcon, healthStatus, sortByDue } from '@/lib/health';
 import { TASK_ACTION, type MascotAction, useMascot } from '@/lib/mascot';
+import { timeOfDay, visibleScene } from '@/lib/scenes';
 import { de, petSubtitle } from '@/lib/pet';
 import { confirmAction, haptic, nativeDriver } from '@/lib/platform';
 import { useAccess } from '@/lib/useAccess';
@@ -20,6 +22,7 @@ import { firstName, useFamily } from '@/store/useFamily';
 import { useSession } from '@/store/useSession';
 import type { DayLog, TaskId } from '@/store/types';
 import { usePetStore } from '@/store/usePetStore';
+import { useIsPlus } from '@/store/usePlus';
 import { colors, fonts, radius } from '@/theme';
 
 const TASKS: { id: TaskId; label: string; icon: IconName; tint: string }[] = [
@@ -58,6 +61,18 @@ export default function Today() {
   const bubble = useMascot((s) => s.bubble);
   const reactMascot = useMascot((s) => s.react);
   const [bursts, setBursts] = useState<Record<TaskId, number>>({ food: 0, water: 0, walk: 0, play: 0 });
+  const plus = useIsPlus();
+  const xp = usePetStore((s) => s.xp);
+  const savedScene = usePetStore((s) => s.scene);
+  const scene = visibleScene(savedScene, levelInfo(xp).level, plus);
+  // Re-check the time of day once a minute while Hoje is open.
+  const [tod, setTod] = useState(() => timeOfDay(new Date()));
+  useEffect(() => {
+    const t = setInterval(() => setTod(timeOfDay(new Date())), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Streak shields are used by useShieldCheck (tabs layout); its bubble shows here through useMascot.
 
   if (!pet) return null;
 
@@ -65,7 +80,7 @@ export default function Today() {
   const log = { ...emptyLog(), ...logs[today] };
   const count = completedTasks(log, meals);
   const allDone = count === 4;
-  const streak = countRun(logs, today, (l) => isComplete(l, meals));
+  const streak = countRun(logs, today, (l) => streakDay(l, meals));
   const next = sortByDue(health, today)[0];
   const todayList = access.shared ? todays(activities, today) : [];
   const weekday = new Date().getDay();
@@ -180,12 +195,15 @@ export default function Today() {
       </View>
 
       <View style={styles.mascotCard}>
-        <View style={styles.bubble} accessibilityLiveRegion="polite">
-          <Text style={styles.bubbleText}>{bubble ?? defaultBubble}</Text>
-        </View>
-        <Pressable onPress={() => router.push('/pipoca')} accessibilityRole="button" accessibilityLabel="Ver o que o Pipoca sabe" hitSlop={4}>
-          <Mascot size={150} follow night mood={allDone ? 'happy' : anyOverdue ? 'worried' : 'neutral'} />
-        </Pressable>
+        <ImageBackground source={SCENE_IMAGE[scene]} style={styles.scene} imageStyle={styles.sceneImage}>
+          {tod === 'noite' && <View pointerEvents="none" style={styles.night} />}
+          <View style={styles.bubble} accessibilityLiveRegion="polite">
+            <Text style={styles.bubbleText}>{bubble ?? defaultBubble}</Text>
+          </View>
+          <Pressable onPress={() => router.push('/pipoca')} accessibilityRole="button" accessibilityLabel="Ver o que o Pipoca sabe" hitSlop={4}>
+            <Mascot size={150} follow night mood={allDone ? 'happy' : anyOverdue ? 'worried' : 'neutral'} />
+          </Pressable>
+        </ImageBackground>
         <View style={styles.bond}>
           <View style={styles.bondRow}>
             <Text style={styles.bondLabel}>Vínculo de hoje</Text>
@@ -374,7 +392,20 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 2,
   },
+  scene: {
+    alignSelf: 'stretch',
+    minHeight: 220,
+    borderRadius: 24,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    gap: 8,
+  },
+  sceneImage: { borderRadius: 24 },
+  night: { ...StyleSheet.absoluteFill, backgroundColor: '#1F1B3A', opacity: 0.35 },
   bubble: {
+    zIndex: 1,
     alignSelf: 'flex-start',
     marginLeft: 24,
     maxWidth: '85%',

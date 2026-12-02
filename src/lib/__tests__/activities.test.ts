@@ -1,6 +1,6 @@
 import type { Activity, DayLog, HealthItem, TaskId } from '@/store/types';
 import { activitiesFromLegacy, deriveLogs, deriveXp, legacySeeds, mergeActivities, tapChanges } from '../activities';
-import { countRun, isComplete } from '../gamification';
+import { countRun, isComplete, streakDay } from '../gamification';
 
 const TODAY = '2026-11-20';
 let seq = 0;
@@ -156,5 +156,32 @@ describe('legacy migration (store v2 → v3)', () => {
     expect(derived['2026-11-19']).toEqual({ food: 2, water: true, walk: false, play: true, bonus: false });
     expect(derived[TODAY].food).toBe(1);
     expect(Object.values(a1).every((a) => a.deletedAt === null)).toBe(true);
+  });
+});
+
+describe('shields', () => {
+  it('a shield activity sets log.shield and adds no XP', () => {
+    const acts = { s1: act('s1', 'shield', '2026-11-19') };
+    const logs = deriveLogs(acts, 2);
+    expect(logs['2026-11-19'].shield).toBe(true);
+    expect(logs['2026-11-19'].bonus).toBe(false);
+    expect(deriveXp(acts, 2)).toBe(0);
+  });
+
+  it('an undone shield does not count', () => {
+    const acts = { s1: act('s1', 'shield', '2026-11-19', { deletedAt: '2026-11-20T00:00:00.000Z' }) };
+    expect(deriveLogs(acts, 2)['2026-11-19']).toBeUndefined();
+  });
+
+  it('streakDay counts a shielded day', () => {
+    let a: Record<string, Activity> = {};
+    for (const t of ['food', 'food', 'water', 'walk', 'play'] as TaskId[]) a = tap(a, t, '2026-11-18');
+    a = { ...a, s1: act('s1', 'shield', '2026-11-19') };
+    const logs = deriveLogs(a, 2);
+    expect(streakDay(logs['2026-11-19'], 2)).toBe(true);
+    expect(streakDay(logs['2026-11-18'], 2)).toBe(true);
+    expect(streakDay(undefined, 2)).toBe(false);
+    expect(countRun(logs, TODAY, (l) => streakDay(l, 2))).toBe(2);
+    expect(countRun(logs, TODAY, (l) => isComplete(l, 2))).toBe(0);
   });
 });

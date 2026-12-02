@@ -76,10 +76,18 @@ export async function linkLocalPet(userId: string, petId: string, snapshot: Loca
   }
 
   // Undone activities go up too, so another phone never resurrects them.
-  const rows = Object.values(snapshot.activities).map((a) => toRow(petId, a));
+  const all = Object.values(snapshot.activities).map((a) => toRow(petId, a));
+  const rows = all.filter((r) => r.kind !== 'shield');
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await supabase.from('activities').upsert(rows.slice(i, i + 500), { onConflict: 'id' });
     if (error) throw error;
+  }
+  // Streak shields go on their own and never block the link: a server without the 'shield' kind
+  // refuses them, and they're still in the outbox (queued when used), so sync retries them.
+  const shields = all.filter((r) => r.kind === 'shield');
+  if (shields.length) {
+    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id', ignoreDuplicates: true });
+    if (error) console.warn('[link] streak shields not accepted by the server yet', error.message);
   }
 
   if (snapshot.badges.length) {

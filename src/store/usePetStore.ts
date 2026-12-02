@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { activitiesFromLegacy, deriveLogs, deriveXp, mergeActivities, tapChanges } from '@/lib/activities';
+import { activitiesFromLegacy, deriveLogs, deriveXp, mergeActivities, noonOf, tapChanges } from '@/lib/activities';
 import { dateKey } from '@/lib/dates';
-import { BADGES, badgeContext } from '@/lib/gamification';
+import { BADGES, badgeContext, countRun, streakDay } from '@/lib/gamification';
 import { legacyUuid, newId } from '@/lib/ids';
 import { defaultReminders, fitMealTimes } from '@/lib/reminders';
+import type { SceneId } from '@/lib/scenes';
+import { shieldId, shieldToUse } from '@/lib/shields';
 import type { Activity, DayLog, FactId, HealthItem, Pet, PetFact, Reminders, Routine, TaskId } from './types';
 
 /** What the server sent in one pull (or a Realtime event). */
@@ -59,11 +61,22 @@ interface PetState {
   facts: Partial<Record<FactId, PetFact>>;
   /** facts edited on this phone and not yet on the server */
   factsOutbox: FactId[];
+  /** ids of patterns the owner said are wrong; they stay hidden */
+  hiddenPatterns: string[];
+  /** the scene behind Pipoca on Hoje; a phone preference, not synced */
+  scene: SceneId;
 
   completeOnboarding: (pet: Pet, routine: Routine, reminders: Reminders, health: HealthItem[]) => void;
   setReminders: (patch: Partial<Reminders>) => void;
+  hidePattern: (id: string) => void;
+  setScene: (scene: SceneId) => void;
   tapTask: (task: TaskId) => void;
   markHealthDone: (id: string) => void;
+  /**
+   * Covers yesterday with a streak shield when it broke a live streak and one is in stock.
+   * Returns the streak length it saved (through the shielded day), or null.
+   */
+  applyShieldIfNeeded: (plus: boolean) => Promise<number | null>;
   /** empty value forgets the fact */
   setFact: (id: FactId, value: string) => void;
   /** after a push: drops facts that weren't edited again while the push was in flight */
@@ -95,6 +108,8 @@ const initial = {
   syncCursor: null as string | null,
   facts: {} as Partial<Record<FactId, PetFact>>,
   factsOutbox: [] as FactId[],
+  hiddenPatterns: [] as string[],
+  scene: 'quintal' as SceneId,
 };
 
 function unlockNew(badges: string[], logs: Record<string, DayLog>, health: HealthItem[], meals: number) {
@@ -128,7 +143,7 @@ function mergeHealth(local: HealthItem[], remote: HealthItem[]): HealthItem[] {
 
 export const usePetStore = create<PetState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...initial,
 
       completeOnboarding: (pet, routine, reminders, health) =>
@@ -187,6 +202,42 @@ export const usePetStore = create<PetState>()(
           };
         }),
 
+      applyShieldIfNeeded: async (plus) => {
+        const s = get();
+        if (!s.onboarded) return null;
+        const day = shieldToUse(s.logs, s.routine.meals, dateKey(), plus);
+        if (!day) return null;
+        const id = await shieldId(s.cloudPetId, day);
+        let saved: number | null = null;
+        set((cur) => {
+          // Another call (or another phone, through sync) may have covered the day meanwhile.
+          if (cur.activities[id] || streakDay(cur.logs[day], cur.routine.meals)) return {};
+          const shield: Activity = {
+            id,
+            kind: 'shield',
+            healthItemId: null,
+            day,
+            // Same on every phone (the id is too), so a row written by two phones is identical.
+            createdAt: noonOf(day),
+            deletedAt: null,
+            userId: null,
+          };
+          const activities = { ...cur.activities, [id]: shield };
+          const { logs, xp } = derive(activities, cur.routine.meals);
+          const fresh = unlockNew(cur.badges, logs, cur.health, cur.routine.meals);
+          saved = countRun(logs, day, (l) => streakDay(l, cur.routine.meals));
+          return {
+            activities,
+            logs,
+            xp,
+            outbox: queue(cur.outbox, [id]),
+            badges: [...cur.badges, ...fresh],
+            pendingBadge: fresh[0] ?? cur.pendingBadge,
+          };
+        });
+        return saved;
+      },
+
       setFact: (id, value) =>
         set((s) => ({
           facts: { ...s.facts, [id]: { value: value.trim(), updatedAt: new Date().toISOString() } },
@@ -197,6 +248,10 @@ export const usePetStore = create<PetState>()(
         set((s) => ({
           factsOutbox: s.factsOutbox.filter((id) => sent[id] === undefined || s.facts[id]?.updatedAt !== sent[id]),
         })),
+
+      hidePattern: (id) => set((s) => (s.hiddenPatterns.includes(id) ? s : { hiddenPatterns: [...s.hiddenPatterns, id] })),
+
+      setScene: (scene) => set({ scene }),
 
       dismissBadge: () => set({ pendingBadge: null }),
 
@@ -258,6 +313,7 @@ export const usePetStore = create<PetState>()(
             // the next pull brings this pet's facts
             facts: {},
             factsOutbox: [],
+            hiddenPatterns: [],
           };
         }),
 
@@ -265,7 +321,7 @@ export const usePetStore = create<PetState>()(
     }),
     {
       name: 'petapp-store',
-      version: 4,
+      version: 7,
       migrate: async (persisted, version) => {
         const state = persisted as Partial<PetState> & { logs?: Record<string, DayLog>; xp?: number };
         // v1 had no reminders: start them off, matching the saved meal count.
@@ -288,6 +344,12 @@ export const usePetStore = create<PetState>()(
           state.facts = {};
           state.factsOutbox = [];
         }
+        // v5 adds the daily good-morning note, on for anyone who already has reminders on.
+        if (version < 5 && state.reminders) state.reminders = { ...state.reminders, morning: !!state.reminders.enabled };
+        // v6 adds the patterns marked wrong.
+        if (version < 6) state.hiddenPatterns = [];
+        // v7 adds the scene behind Pipoca.
+        if (version < 7) state.scene = 'quintal';
         return state as PetState;
       },
       // Logs and XP aren't stored; rebuild them from the activities on load.
@@ -313,6 +375,8 @@ export const usePetStore = create<PetState>()(
         syncCursor: s.syncCursor,
         facts: s.facts,
         factsOutbox: s.factsOutbox,
+        hiddenPatterns: s.hiddenPatterns,
+        scene: s.scene,
       }),
     },
   ),

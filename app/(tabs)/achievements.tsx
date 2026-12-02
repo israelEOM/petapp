@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -11,7 +11,8 @@ import { reactMascot } from '@/lib/mascot';
 import { Mascot } from '@/components/Mascot';
 import { ReadingCard } from '@/components/ReadingCard';
 import { READING_UNLOCK_LEVEL, readingFor } from '@/lib/reading';
-import { BADGES, bestStreak, countRun, isComplete, levelInfo } from '@/lib/gamification';
+import { BADGES, bestStreak, countRun, isComplete, levelInfo, streakDay } from '@/lib/gamification';
+import { SHIELD_CAP, shieldStock } from '@/lib/shields';
 import { signOut } from '@/lib/auth';
 import { de } from '@/lib/pet';
 import { confirmDestructive } from '@/lib/platform';
@@ -19,6 +20,7 @@ import { useAccess } from '@/lib/useAccess';
 import { firstName, useFamily } from '@/store/useFamily';
 import { useOnboardingDraft } from '@/store/useOnboardingDraft';
 import { usePetStore } from '@/store/usePetStore';
+import { useIsPlus, usePlus } from '@/store/usePlus';
 import { accountsEnabled, useSession } from '@/store/useSession';
 import { colors, fonts, radius } from '@/theme';
 
@@ -36,10 +38,15 @@ export default function Achievements() {
   const unlocked = usePetStore((s) => s.badges);
   const resetAll = usePetStore((s) => s.resetAll);
   const resetDraft = useOnboardingDraft((s) => s.reset);
+  const devPlus = usePlus((s) => s.devPlus);
+  const setDevPlus = usePlus((s) => s.setDevPlus);
+  const isPlus = useIsPlus();
 
   const today = dateKey();
   const level = levelInfo(xp);
-  const streak = countRun(logs, today, (l) => isComplete(l, meals));
+  const streak = countRun(logs, today, (l) => streakDay(l, meals));
+  const shields = shieldStock(logs, meals, today, isPlus);
+  const shieldCap = isPlus ? SHIELD_CAP.plus : SHIELD_CAP.free;
   const record = Math.max(streak, bestStreak(logs, meals));
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
@@ -60,7 +67,9 @@ export default function Achievements() {
         <View style={styles.levelRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.levelKicker}>Nível {level.level}</Text>
-            <Text style={styles.levelName}>{level.name}</Text>
+            <Text style={styles.levelName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {level.name}
+            </Text>
             <Text style={styles.levelXp}>
               {fmt(level.into)} / {fmt(level.needed)} XP
             </Text>
@@ -75,15 +84,27 @@ export default function Achievements() {
           fillColor={colors.yellow}
           accessibilityLabel={`${level.into} de ${level.needed} XP para o próximo nível`}
         />
-        <Text style={styles.levelTotal}>{fmt(xp)} XP no total</Text>
+        <View style={styles.levelFooter}>
+          <Text style={styles.levelTotal}>{fmt(xp)} XP no total</Text>
+          <Pressable
+            onPress={() => router.push('/share')}
+            accessibilityRole="button"
+            accessibilityLabel="Compartilhar card"
+            style={({ pressed }) => [styles.shareBtn, pressed && { opacity: 0.8 }]}
+          >
+            <Icon name="share-up" size={18} color={colors.primary} />
+            <Text style={styles.shareText}>Compartilhar</Text>
+          </Pressable>
+        </View>
       </View>
 
       {pet && (
         <ReadingCard
           reading={readingFor({ ...pet, meals, walkMinutes })}
           petName={`${de(pet)} ${pet.name}`}
-          unlocked={level.level >= READING_UNLOCK_LEVEL}
-          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL}`}
+          unlocked={isPlus || level.level >= READING_UNLOCK_LEVEL}
+          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL} ou com o Plus`}
+          onLockedPress={() => router.push({ pathname: '/plus', params: { reason: 'reading' } })}
         />
       )}
 
@@ -97,6 +118,7 @@ export default function Achievements() {
         <View style={styles.week}>
           {week.map((day) => {
             const complete = isComplete(logs[day], meals);
+            const shielded = !complete && !!logs[day]?.shield;
             const isToday = day === today;
             const weekday = WEEKDAY[new Date(`${day}T12:00:00`).getDay()];
             return (
@@ -104,15 +126,38 @@ export default function Achievements() {
                 key={day}
                 style={styles.day}
                 accessible
-                accessibilityLabel={`${isToday ? 'Hoje' : day}: ${complete ? 'dia completo' : 'incompleto'}`}
+                accessibilityLabel={`${isToday ? 'Hoje' : day}: ${complete ? 'dia completo' : shielded ? 'salvo por um escudo' : 'incompleto'}`}
               >
-                <View style={[styles.dot, complete && styles.dotOn, isToday && styles.dotToday]}>
+                <View style={[styles.dot, complete && styles.dotOn, shielded && styles.dotShield, isToday && styles.dotToday]}>
                   {complete && <Icon name="check" size={16} color={colors.ink} strokeWidth={3} />}
+                  {shielded && <Icon name="shield" size={16} color={colors.primary} strokeWidth={2.6} />}
                 </View>
                 <Text style={[styles.dayLabel, isToday && { color: colors.ink }]}>{weekday}</Text>
               </View>
             );
           })}
+        </View>
+      </View>
+
+      <View style={[styles.card, styles.shieldCard]}>
+        <View style={styles.shieldIcon} aria-hidden>
+          <Icon name="shield" size={24} color={colors.primary} strokeWidth={2.4} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.shieldTitle}>
+            Escudos: {shields} de {shieldCap}
+          </Text>
+          <Text style={styles.shieldHint}>Um escudo salva a sequência quando um dia fica para trás.</Text>
+          {!isPlus && (
+            <Pressable
+              onPress={() => router.push({ pathname: '/plus', params: { reason: 'shield' } })}
+              accessibilityRole="link"
+              hitSlop={8}
+              style={styles.shieldLink}
+            >
+              <Text style={styles.shieldLinkText}>Ganhe mais com o Pipoca Plus</Text>
+            </Pressable>
+          )}
         </View>
       </View>
 
@@ -145,6 +190,10 @@ export default function Achievements() {
         <View style={styles.dev}>
           <Text style={styles.devLabel}>Desenvolvimento</Text>
           <Button label="Apagar dados" variant="secondary" onPress={wipe} />
+          <View style={styles.devRow}>
+            <Text style={styles.devRowLabel}>Plus (teste)</Text>
+            <Switch value={devPlus} onValueChange={setDevPlus} accessibilityLabel="Plus (teste)" />
+          </View>
         </View>
       )}
     </Screen>
@@ -262,6 +311,8 @@ function AccountCard() {
 }
 
 const styles = StyleSheet.create({
+  shareBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.yellow },
+  shareText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary },
   accountRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   accountIcon: {
     width: 44,
@@ -281,11 +332,25 @@ const styles = StyleSheet.create({
   levelKicker: { fontFamily: fonts.bold, fontSize: 13, color: '#E4DEFF' },
   levelName: { fontFamily: fonts.display, fontSize: 24, color: '#FFFFFF' },
   levelXp: { fontFamily: fonts.black, fontSize: 14, color: '#FFFFFF' },
-  levelTotal: { fontFamily: fonts.bold, fontSize: 12, color: '#E4DEFF' },
+  levelTotal: { flex: 1, fontFamily: fonts.bold, fontSize: 12, color: '#E4DEFF' },
+  levelFooter: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 12 },
   streakHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
   record: { fontFamily: fonts.bold, fontSize: 13, color: colors.muted },
+  shieldCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  shieldIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.purpleSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shieldTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  shieldHint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
+  shieldLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  shieldLinkText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: 6 },
   dot: {
@@ -297,6 +362,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dotOn: { backgroundColor: colors.yellow },
+  dotShield: { backgroundColor: colors.purpleSoft },
   dotToday: { borderWidth: 2, borderColor: colors.ink },
   dayLabel: { fontFamily: fonts.black, fontSize: 12, color: colors.muted },
   section: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
@@ -314,5 +380,7 @@ const styles = StyleSheet.create({
   badgeIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   badgeTitle: { fontFamily: fonts.black, fontSize: 12, lineHeight: 15, textAlign: 'center', color: colors.ink },
   dev: { marginTop: 16, gap: 8 },
+  devRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 44 },
+  devRowLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   devLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.muted, textAlign: 'center' },
 });

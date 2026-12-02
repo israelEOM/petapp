@@ -25,13 +25,15 @@ export interface DayLog {
   play: boolean;
   /** whether the full-day XP bonus was granted */
   bonus: boolean;
+  /** a streak shield covered this day: it keeps the streak but earns nothing */
+  shield?: boolean;
 }
 
 /** One logged meal, task or health dose. Never edited; undo sets `deletedAt`. */
 export interface Activity {
   /** generated on the phone, so retries and merges are idempotent */
   id: string;
-  kind: TaskId | 'health';
+  kind: TaskId | 'health' | 'shield';
   /** set only for kind 'health' */
   healthItemId: string | null;
   /** logger's local day "YYYY-MM-DD" */
@@ -73,6 +75,8 @@ export interface Reminders {
   streak: boolean;
   /** heads-up before and on health due dates */
   health: boolean;
+  /** daily "Bom dia" note from Pipoca */
+  morning: boolean;
 }
 
 /** Things Pipoca remembers about the pet ("O que o Pipoca sabe"). Editable by the family. */

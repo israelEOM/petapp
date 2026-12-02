@@ -5,7 +5,10 @@ import { AppState } from 'react-native';
 
 import { useFamily } from '@/store/useFamily';
 import { usePetStore } from '@/store/usePetStore';
+import { usePlus } from '@/store/usePlus';
 import { applyPlan, configureNotifications, notificationsSupported } from './notifications';
+import { countRun, streakDay } from './gamification';
+import { dateKey } from './dates';
 import { planReminders } from './reminders';
 
 let queue: Promise<void> = Promise.resolve();
@@ -22,7 +25,10 @@ export function syncReminders(): Promise<void> {
       const reminders = shared ? { ...s.reminders, mealTimes: [], streak: false } : s.reminders;
       const plan =
         s.onboarded && s.pet
-          ? planReminders({ pet: s.pet, meals: s.routine.meals, logs: s.logs, health: s.health, reminders })
+          ? planReminders({ pet: s.pet, meals: s.routine.meals, logs: s.logs, health: s.health, reminders, trialEndsAt: usePlus.getState().trialEndsAt,
+              facts: s.facts,
+              streak: countRun(s.logs, dateKey(new Date()), (l) => streakDay(l, s.routine.meals)),
+            })
           : [];
       return applyPlan(plan);
     })
@@ -47,6 +53,7 @@ export function useReminderSync() {
         s.logs === prev.logs &&
         s.health === prev.health &&
         s.reminders === prev.reminders &&
+        s.facts === prev.facts &&
         s.routine === prev.routine &&
         s.pet === prev.pet &&
         s.onboarded === prev.onboarded
@@ -60,6 +67,11 @@ export function useReminderSync() {
       clearTimeout(timer);
       timer = setTimeout(syncReminders, 400);
     });
+    const unsubPlus = usePlus.subscribe((s, prev) => {
+      if (s.trialEndsAt === prev.trialEndsAt) return;
+      clearTimeout(timer);
+      timer = setTimeout(syncReminders, 400);
+    });
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') syncReminders();
     });
@@ -67,6 +79,7 @@ export function useReminderSync() {
       clearTimeout(timer);
       unsubStore();
       unsubFamily();
+      unsubPlus();
       appState.remove();
     };
   }, []);
@@ -76,9 +89,9 @@ export function useReminderSync() {
   useEffect(() => {
     if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
     const url = response.notification.request.content.data?.url;
-    if (url !== '/health' || !usePetStore.getState().onboarded) return;
+    if ((url !== '/health' && url !== '/plus?reason=shield') || !usePetStore.getState().onboarded) return;
     // Let the initial redirect settle before switching tabs on a cold start.
-    const t = setTimeout(() => router.navigate('/(tabs)/health'), 0);
+    const t = setTimeout(() => (url === '/health' ? router.navigate('/(tabs)/health') : router.push('/plus?reason=shield')), 0);
     return () => clearTimeout(t);
   }, [response]);
 }

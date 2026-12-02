@@ -17,6 +17,8 @@ Deno.serve(async (req) => {
     .eq('id', id)
     .maybeSingle();
   if (!act || act.deleted_at) return json({ skipped: 'missing or undone' });
+  // A streak shield is bookkeeping, not news for the family.
+  if (act.kind === 'shield') return json({ skipped: 'shield' });
   if (Date.now() - Date.parse(act.created_at) > MAX_AGE_MS) return json({ skipped: 'old' });
 
   const [{ data: pet }, { data: members }, { data: actor }] = await Promise.all([

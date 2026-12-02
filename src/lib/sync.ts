@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
+import { create } from 'zustand';
 
 import { type Member, type Role, useFamily } from '@/store/useFamily';
 import type { CloudPet } from '@/store/usePetStore';
@@ -35,6 +36,15 @@ let again = false;
 let backoff = 0;
 let channel: RealtimeChannel | null = null;
 let channelPet: string | null = null;
+/**
+ * Pull progress this app session: the pet whose first pull finished (null until then, and again after
+ * the target changes) and a count of finished pulls. Streak shields wait on it so a day another member
+ * completed on their phone isn't shielded before it arrives.
+ */
+export const useSyncStatus = create<{ pulledPetId: string | null; pulls: number }>(() => ({ pulledPetId: null, pulls: 0 }));
+
+/** The shield warning is logged once per app session, not on every push. */
+let shieldWarned = false;
 
 interface HealthRow {
   item_id: string;
@@ -56,14 +66,28 @@ async function push(petId: string) {
   if (!supabase) return;
   const { outbox, activities, badges } = usePetStore.getState();
   const sent = { ...outbox };
-  const rows = Object.keys(sent)
+  const all = Object.keys(sent)
     .map((id) => activities[id])
     .filter(Boolean)
     .map((a) => toRow(petId, a));
+  const rows = all.filter((r) => r.kind !== 'shield');
+  const shields = all.filter((r) => r.kind === 'shield');
   for (let i = 0; i < rows.length; i += PAGE) {
     const { error } = await supabase.from('activities').upsert(rows.slice(i, i + PAGE), { onConflict: 'id' });
     // No permission (viewer, sitter whose time ended): retrying would never succeed, so drop them.
     if (error && error.code !== '42501') throw error;
+  }
+  // Shields go on their own: a server that doesn't accept the 'shield' kind yet must not hold back
+  // the rest. They stay in the outbox and retry on the next sync. Two phones may write the same
+  // shield id; the first row wins and a duplicate is ignored (and counts as pushed), because the
+  // append-only guard refuses any change to an existing row.
+  if (shields.length) {
+    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id', ignoreDuplicates: true });
+    if (error && error.code !== '42501') {
+      if (!shieldWarned) console.warn('[sync] streak shields not accepted by the server yet', error.message);
+      shieldWarned = true;
+      for (const r of shields) delete sent[r.id];
+    }
   }
   if (Object.keys(sent).length) usePetStore.getState().markPushed(sent);
 
@@ -193,6 +217,7 @@ async function run() {
     await push(t.petId);
     await pushFacts(t.petId);
     await pull(t.petId);
+    if (target?.petId === t.petId) useSyncStatus.setState((s) => ({ pulledPetId: t.petId, pulls: s.pulls + 1 }));
     backoff = 0;
   } catch {
     backoff = Math.min(MAX_BACKOFF_MS, backoff ? backoff * 2 : 2_000);
@@ -250,6 +275,7 @@ export function setSyncTarget(next: Target | null) {
   const same = next && target && next.userId === target.userId && next.petId === target.petId;
   if (same) return;
   target = next;
+  useSyncStatus.setState({ pulledPetId: null });
   if (!next) {
     if (timer) clearTimeout(timer);
     timer = null;

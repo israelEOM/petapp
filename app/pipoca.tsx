@@ -1,55 +1,43 @@
-import { router } from "expo-router";
-import { useMemo, useState } from "react";
-import {
-  ImageBackground,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { ImageBackground, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Icon } from "@/components/Icon";
-import { Mascot } from "@/components/Mascot";
-import { SCENE_IMAGE } from "@/components/sceneImages";
-import { Screen } from "@/components/Screen";
-import { dateKey } from "@/lib/dates";
-import { levelInfo } from "@/lib/gamification";
-import { type MascotAction } from "@/lib/mascot";
-import { findPatterns } from "@/lib/patterns";
-import { de } from "@/lib/pet";
-import {
-  SCENES,
-  sceneUnlocked,
-  visibleScene,
-  type SceneId,
-} from "@/lib/scenes";
-import { haptic } from "@/lib/platform";
-import { useAccess } from "@/lib/useAccess";
-import type { FactId } from "@/store/types";
-import { usePetStore } from "@/store/usePetStore";
-import { useIsPlus } from "@/store/usePlus";
-import { colors, fonts, radius } from "@/theme";
+import { Icon } from '@/components/Icon';
+import { Mascot } from '@/components/Mascot';
+import { SCENE_IMAGE } from '@/components/sceneImages';
+import { Screen } from '@/components/Screen';
+import { dateKey } from '@/lib/dates';
+import { levelInfo } from '@/lib/gamification';
+import { type MascotAction } from '@/lib/mascot';
+import { findPatterns } from '@/lib/patterns';
+import { de } from '@/lib/pet';
+import { SCENES, sceneUnlocked, visibleScene, type SceneId } from '@/lib/scenes';
+import { haptic } from '@/lib/platform';
+import { useAccess } from '@/lib/useAccess';
+import type { FactId } from '@/store/types';
+import { usePetStore } from '@/store/usePetStore';
+import { useIsPlus } from '@/store/usePlus';
+import { colors, fonts, radius } from '@/theme';
 
 const FACTS: { id: FactId; label: string; placeholder: string }[] = [
-  { id: "toy", label: "Brinquedo favorito", placeholder: "Ex.: bolinha azul" },
+  { id: 'toy', label: 'Brinquedo favorito', placeholder: 'Ex.: bolinha azul' },
   {
-    id: "food",
-    label: "Ração e petiscos",
-    placeholder: "Ex.: ração de frango, ama cenoura",
+    id: 'food',
+    label: 'Ração e petiscos',
+    placeholder: 'Ex.: ração de frango, ama cenoura',
   },
   {
-    id: "allergies",
-    label: "Alergias e cuidados",
-    placeholder: "Ex.: não pode comer frango",
+    id: 'allergies',
+    label: 'Alergias e cuidados',
+    placeholder: 'Ex.: não pode comer frango',
   },
   {
-    id: "vet",
-    label: "Veterinário",
-    placeholder: "Ex.: Dra. Paula, Clínica Patas",
+    id: 'vet',
+    label: 'Veterinário',
+    placeholder: 'Ex.: Dra. Paula, Clínica Patas',
   },
-  { id: "fears", label: "Tem medo de", placeholder: "Ex.: fogos e trovão" },
-  { id: "loves", label: "Ama", placeholder: "Ex.: carinho na barriga" },
+  { id: 'fears', label: 'Tem medo de', placeholder: 'Ex.: fogos e trovão' },
+  { id: 'loves', label: 'Ama', placeholder: 'Ex.: carinho na barriga' },
 ];
 
 /**
@@ -74,16 +62,13 @@ export default function PipocaMemory() {
   const level = levelInfo(xp).level;
   const current = visibleScene(savedScene, level, plus);
   const [cheer, setCheer] = useState(0);
-  const [act, setAct] = useState<MascotAction>("perk");
+  const [act, setAct] = useState<MascotAction>('perk');
   const play = (a: MascotAction) => {
     setAct(a);
     setCheer((c) => c + 1);
   };
   const [hintLevel, setHintLevel] = useState<number | null>(null);
-  const sceneHint =
-    hintLevel !== null && level < hintLevel
-      ? `Chega no nível ${hintLevel}!`
-      : null;
+  const sceneHint = hintLevel !== null && level < hintLevel ? `Chega no nível ${hintLevel}!` : null;
 
   const pickScene = (id: SceneId) => {
     const info = SCENES.find((x) => x.id === id);
@@ -92,30 +77,20 @@ export default function PipocaMemory() {
       setScene(id);
       setHintLevel(null);
       haptic.light();
-      play("hop");
-    } else if (info.unlock === "plus") {
+      play('hop');
+    } else if (info.unlock === 'plus') {
       setHintLevel(null);
-      router.push("/plus?reason=scene");
+      router.push('/plus?reason=scene');
     } else {
       setHintLevel(info.unlock.level);
-      play("perk");
+      play('perk');
     }
   };
   const [draft, setDraft] = useState<Partial<Record<FactId, string>>>({});
   const [synced, setSynced] = useState<string[]>([]);
 
   const patterns = useMemo(
-    () =>
-      pet
-        ? findPatterns(
-            activities,
-            pet,
-            meals,
-            reminders.mealTimes,
-            dateKey(),
-            hidden,
-          )
-        : [],
+    () => (pet ? findPatterns(activities, pet, meals, reminders.mealTimes, dateKey(), hidden) : []),
     [activities, pet, meals, reminders.mealTimes, hidden],
   );
 
@@ -123,12 +98,11 @@ export default function PipocaMemory() {
 
   const save = (id: FactId) => {
     const value = draft[id];
-    if (value === undefined || value.trim() === (facts[id]?.value ?? ""))
-      return;
+    if (value === undefined || value.trim() === (facts[id]?.value ?? '')) return;
     setFact(id, value);
     setDraft((d) => ({ ...d, [id]: undefined }));
     haptic.success();
-    play("perk");
+    play('perk');
   };
 
   return (
@@ -151,10 +125,7 @@ export default function PipocaMemory() {
           <Text style={styles.title} accessibilityRole="header">
             O que eu sei {de(pet)} {pet.name}
           </Text>
-          <Text style={styles.subtitle}>
-            Se algo estiver errado, corrija aqui. Fica certo para toda a
-            família.
-          </Text>
+          <Text style={styles.subtitle}>Se algo estiver errado, corrija aqui. Fica certo para toda a família.</Text>
         </View>
       </View>
 
@@ -172,23 +143,16 @@ export default function PipocaMemory() {
                     <Pressable
                       disabled={synced.includes(p.id)}
                       onPress={() => {
-                        if (p.mealTimes)
-                          setReminders({ mealTimes: p.mealTimes });
+                        if (p.mealTimes) setReminders({ mealTimes: p.mealTimes });
                         setSynced((l) => [...l, p.id]);
                         haptic.success();
                       }}
                       accessibilityRole="button"
                       accessibilityState={{ disabled: synced.includes(p.id) }}
-                      style={({ pressed }) => [
-                        styles.action,
-                        styles.actionPrimary,
-                        pressed && { opacity: 0.7 },
-                      ]}
+                      style={({ pressed }) => [styles.action, styles.actionPrimary, pressed && { opacity: 0.7 }]}
                     >
                       <Text style={styles.actionPrimaryText}>
-                        {synced.includes(p.id)
-                          ? "Lembretes atualizados"
-                          : "Me lembrar nesses horários"}
+                        {synced.includes(p.id) ? 'Lembretes atualizados' : 'Me lembrar nesses horários'}
                       </Text>
                     </Pressable>
                   )}
@@ -199,10 +163,7 @@ export default function PipocaMemory() {
                         haptic.light();
                       }}
                       accessibilityRole="button"
-                      style={({ pressed }) => [
-                        styles.action,
-                        pressed && { opacity: 0.7 },
-                      ]}
+                      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
                     >
                       <Text style={styles.actionText}>Não é bem assim</Text>
                     </Pressable>
@@ -216,13 +177,10 @@ export default function PipocaMemory() {
 
       <View style={styles.card}>
         {FACTS.map((f, i) => (
-          <View
-            key={f.id}
-            style={[styles.row, i < FACTS.length - 1 && styles.rowBorder]}
-          >
+          <View key={f.id} style={[styles.row, i < FACTS.length - 1 && styles.rowBorder]}>
             <Text style={styles.label}>{f.label}</Text>
             <TextInput
-              value={draft[f.id] ?? facts[f.id]?.value ?? ""}
+              value={draft[f.id] ?? facts[f.id]?.value ?? ''}
               onChangeText={(v) => setDraft((d) => ({ ...d, [f.id]: v }))}
               onEndEditing={() => save(f.id)}
               onSubmitEditing={() => save(f.id)}
@@ -245,28 +203,19 @@ export default function PipocaMemory() {
         <View style={styles.sceneGrid}>
           {SCENES.map((sc) => {
             const open = sceneUnlocked(sc.id, level, plus);
-            const lock =
-              sc.unlock === "plus" ? "Plus" : `Nível ${sc.unlock.level}`;
+            const lock = sc.unlock === 'plus' ? 'Plus' : `Nível ${sc.unlock.level}`;
             return (
               <Pressable
                 key={sc.id}
                 onPress={() => pickScene(sc.id)}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  open ? sc.name : `${sc.name}, bloqueado, ${lock}`
-                }
+                accessibilityLabel={open ? sc.name : `${sc.name}, bloqueado, ${lock}`}
                 accessibilityState={{ selected: current === sc.id }}
-                style={({ pressed }) => [
-                  styles.sceneCell,
-                  pressed && { opacity: 0.7 },
-                ]}
+                style={({ pressed }) => [styles.sceneCell, pressed && { opacity: 0.7 }]}
               >
                 <ImageBackground
                   source={SCENE_IMAGE[sc.id]}
-                  style={[
-                    styles.sceneThumb,
-                    current === sc.id && styles.sceneThumbOn,
-                  ]}
+                  style={[styles.sceneThumb, current === sc.id && styles.sceneThumbOn]}
                   imageStyle={{ borderRadius: 18 }}
                 >
                   {!open && (
@@ -283,26 +232,22 @@ export default function PipocaMemory() {
         {sceneHint && <Text style={styles.note}>{sceneHint}</Text>}
       </View>
 
-      {!canLog && (
-        <Text style={styles.note}>
-          Você acompanha este pet, então só pode ler.
-        </Text>
-      )}
+      {!canLog && <Text style={styles.note}>Você acompanha este pet, então só pode ler.</Text>}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: "row" },
+  top: { flexDirection: 'row' },
   back: {
     width: 44,
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.card,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  head: { flexDirection: "row", alignItems: "center", gap: 12 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontFamily: fonts.display, fontSize: 24, color: colors.ink },
   subtitle: {
     fontFamily: fonts.body,
@@ -316,7 +261,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   row: { paddingVertical: 12, gap: 4 },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: "#EEEAF8" },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: '#EEEAF8' },
   label: { fontFamily: fonts.black, fontSize: 13, color: colors.primary },
   input: {
     fontFamily: fonts.bold,
@@ -338,44 +283,44 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.ink,
   },
-  patternActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  patternActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   action: {
     minHeight: 44,
     paddingHorizontal: 14,
     borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#EEEAF8",
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEEAF8',
   },
   actionPrimary: { backgroundColor: colors.primary },
   actionText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary },
   actionPrimaryText: {
     fontFamily: fonts.black,
     fontSize: 14,
-    color: "#FFFFFF",
+    color: '#FFFFFF',
   },
-  sceneGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  sceneCell: { width: "47.5%", gap: 6 },
+  sceneGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  sceneCell: { width: '47.5%', gap: 6 },
   sceneThumb: {
     height: 110,
     borderRadius: 18,
-    overflow: "hidden",
-    justifyContent: "flex-end",
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
     borderWidth: 3,
-    borderColor: "transparent",
+    borderColor: 'transparent',
   },
   sceneThumbOn: { borderColor: colors.primary },
   sceneLock: {
-    backgroundColor: "rgba(31,27,58,0.85)",
+    backgroundColor: 'rgba(31,27,58,0.85)',
     paddingVertical: 6,
-    alignItems: "center",
+    alignItems: 'center',
   },
-  sceneLockText: { fontFamily: fonts.black, fontSize: 13, color: "#FFFFFF" },
+  sceneLockText: { fontFamily: fonts.black, fontSize: 13, color: '#FFFFFF' },
   sceneName: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   note: {
     fontFamily: fonts.body,
     fontSize: 13,
     color: colors.muted,
-    textAlign: "center",
+    textAlign: 'center',
   },
 });

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -19,6 +19,7 @@ import { useAccess } from '@/lib/useAccess';
 import { firstName, useFamily } from '@/store/useFamily';
 import { useOnboardingDraft } from '@/store/useOnboardingDraft';
 import { usePetStore } from '@/store/usePetStore';
+import { usePlus } from '@/store/usePlus';
 import { accountsEnabled, useSession } from '@/store/useSession';
 import { colors, fonts, radius } from '@/theme';
 
@@ -36,6 +37,8 @@ export default function Achievements() {
   const unlocked = usePetStore((s) => s.badges);
   const resetAll = usePetStore((s) => s.resetAll);
   const resetDraft = useOnboardingDraft((s) => s.reset);
+  const devPlus = usePlus((s) => s.devPlus);
+  const setDevPlus = usePlus((s) => s.setDevPlus);
 
   const today = dateKey();
   const level = levelInfo(xp);
@@ -145,6 +148,10 @@ export default function Achievements() {
         <View style={styles.dev}>
           <Text style={styles.devLabel}>Desenvolvimento</Text>
           <Button label="Apagar dados" variant="secondary" onPress={wipe} />
+          <View style={styles.devRow}>
+            <Text style={styles.devRowLabel}>Plus (teste)</Text>
+            <Switch value={devPlus} onValueChange={setDevPlus} accessibilityLabel="Plus (teste)" />
+          </View>
         </View>
       )}
     </Screen>
@@ -314,5 +321,7 @@ const styles = StyleSheet.create({
   badgeIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   badgeTitle: { fontFamily: fonts.black, fontSize: 12, lineHeight: 15, textAlign: 'center', color: colors.ink },
   dev: { marginTop: 16, gap: 8 },
+  devRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 44 },
+  devRowLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   devLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.muted, textAlign: 'center' },
 });

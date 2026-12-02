@@ -123,7 +123,8 @@ Deno.serve(async (req) => {
     if (p.streak && isDue(STREAK_TIME, local.minutes)) {
       const log = await logFor(p.pet_id, local.day);
       const missing: string[] = [];
-      if (log.food < pet.meals) missing.push(pet.meals - log.food > 1 ? `as ${pet.meals - log.food} refeições` : 'a comida');
+      const left = pet.meals - log.food;
+      if (left > 0) missing.push(pet.meals === 1 ? 'a comida' : left === 1 ? '1 refeição' : `as ${left} refeições`);
       if (!log.water) missing.push('a água');
       if (!log.walk) missing.push('o passeio');
       if (!log.play) missing.push('a brincadeira');

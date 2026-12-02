@@ -9,5 +9,5 @@ const REASONS: OfferReason[] = ['onboarding', 'scene', 'shield', 'reading', 'sha
 export default function Plus() {
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const r = REASONS.find((x) => x === reason) ?? 'scene';
-  return <PlusOffer reason={r} onDone={() => router.back()} />;
+  return <PlusOffer reason={r} onDone={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
 }

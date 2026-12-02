@@ -11,6 +11,11 @@ export function de(pet: Pick<Pet, 'sex'> | null): string {
   return pet?.sex === 'female' ? 'da' : 'do';
 }
 
+/** Definite article "o" / "a": "com o Thor", "com a Mel". */
+export function art(pet: Pick<Pet, 'sex'> | null): string {
+  return pet?.sex === 'female' ? 'a' : 'o';
+}
+
 /** Age from "mm/aaaa" → "3 anos" / "8 meses"; empty string when unknown. */
 export function ageLabel(birth: string): string {
   const match = birth.trim().match(/^(\d{1,2})\/(\d{4})$/);

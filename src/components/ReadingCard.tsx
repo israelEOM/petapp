@@ -26,8 +26,15 @@ export function ReadingCard({ reading, petName, unlocked, lockLabel, onLockedPre
     return () => clearInterval(t);
   }, [reading.action]);
 
+  // A tappable lock pill must stay reachable by VoiceOver/TalkBack, so the card is only grouped as one
+  // element when it has no button inside.
+  const lockButton = !unlocked && !!onLockedPress;
   return (
-    <View style={styles.card} accessible accessibilityLabel={`O jeito ${petName}: ${reading.title}. ${reading.line}`}>
+    <View
+      style={styles.card}
+      accessible={!lockButton}
+      accessibilityLabel={lockButton ? undefined : `O jeito ${petName}: ${reading.title}. ${reading.line}`}
+    >
       <View style={[styles.art, { backgroundColor: reading.tint }]}>
         <Mascot size={150} mood="happy" action={reading.action} actionKey={key} />
       </View>
@@ -48,6 +55,7 @@ export function ReadingCard({ reading, petName, unlocked, lockLabel, onLockedPre
               disabled={!onLockedPress}
               onPress={onLockedPress}
               accessibilityRole={onLockedPress ? 'button' : undefined}
+              accessibilityLabel={lockLabel}
             >
               <Icon name="lock" size={16} color={colors.ink} strokeWidth={2.4} />
               <Text style={styles.lockText}>{lockLabel}</Text>

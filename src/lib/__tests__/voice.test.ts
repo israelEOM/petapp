@@ -31,6 +31,9 @@ describe('close day copy', () => {
       body: 'Faltam a água, o passeio e a brincadeira pra gente completar o dia.',
     });
   });
+  it('one meal missing of several', () => {
+    expect(closeDayCopy(thor, ['1 refeição', 'o passeio'], 0).body).toBe('Faltam 1 refeição e o passeio pra gente completar o dia.');
+  });
   it('a plural single item', () => {
     expect(closeDayCopy(thor, ['as 2 refeições'], 0).body).toBe('Faltam as 2 refeições pra gente completar o dia.');
   });
@@ -56,6 +59,10 @@ describe('morning note', () => {
     const bodies = days.map((day) => morningNote({ pet: thor, day, streak: 4, facts }).body);
     expect(bodies.some((b) => b.includes('bolinha'))).toBe(true);
     expect(bodies.some((b) => b.includes('4 dias seguidos cuidando do Thor'))).toBe(true);
+  });
+  it('the walk note uses the article', () => {
+    expect(days.map((day) => morningNote({ pet: thor, day, streak: 0, facts: {} }).body)).toContain('Que tal um passeio com o Thor hoje? Tô esperando!');
+    expect(days.map((day) => morningNote({ pet: mel, day, streak: 0, facts: {} }).body)).toContain('Que tal um passeio com a Mel hoje? Tô esperando!');
   });
 });
 

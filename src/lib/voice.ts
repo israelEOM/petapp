@@ -1,5 +1,5 @@
 import type { FactId, Pet, PetFact } from '@/store/types';
-import { de } from './pet';
+import { art, de } from './pet';
 
 /**
  * Reminder copy in Pipoca's first-person voice. Pure. The server mirrors the meal and
@@ -24,7 +24,7 @@ export function joinPt(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
 }
 
-/** `missing` items carry their article ("o passeio", "as 2 refeições"). */
+/** `missing` items carry their article ("o passeio", "as 2 refeições") or a count ("1 refeição"). */
 export function closeDayCopy(_pet: Pet, missing: string[], streak: number): Copy {
   const title = streak >= 2 ? `Nossa sequência de ${streak} dias!` : 'Bora fechar o dia?';
   if (!missing.length) return { title, body: 'Vamos completar as 4 tarefas pra manter nossa sequência?' };
@@ -73,7 +73,7 @@ export function morningNote({ pet, day, streak, facts }: MorningInput): Copy {
     () => (streak >= 2 ? `${streak} dias seguidos cuidando ${de(pet)} ${pet.name}. Orgulho!` : null),
     () => 'Mais um dia juntos! Por onde a gente começa?',
     () => (toy ? `Tô com a pata coçando pra brincar de ${toy}.` : null),
-    () => `Que tal um passeio com ${pet.name} hoje? Tô esperando!`,
+    () => `Que tal um passeio com ${art(pet)} ${pet.name} hoje? Tô esperando!`,
     () => `Água fresca, comida e carinho: o dia ${de(pet)} ${pet.name} começa com você.`,
   ];
   const start = hash(day) % templates.length;

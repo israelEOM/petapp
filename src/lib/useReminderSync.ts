@@ -89,9 +89,9 @@ export function useReminderSync() {
   useEffect(() => {
     if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
     const url = response.notification.request.content.data?.url;
-    if (url !== '/health' || !usePetStore.getState().onboarded) return;
+    if ((url !== '/health' && url !== '/plus?reason=shield') || !usePetStore.getState().onboarded) return;
     // Let the initial redirect settle before switching tabs on a cold start.
-    const t = setTimeout(() => router.navigate('/(tabs)/health'), 0);
+    const t = setTimeout(() => (url === '/health' ? router.navigate('/(tabs)/health') : router.push('/plus?reason=shield')), 0);
     return () => clearTimeout(t);
   }, [response]);
 }

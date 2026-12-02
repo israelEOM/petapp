@@ -1,4 +1,5 @@
 import type { Activity, Pet } from '@/store/types';
+import { noonOf } from '../activities';
 import { addDays } from '../dates';
 import { findPatterns } from '../patterns';
 
@@ -83,6 +84,15 @@ describe('synthetic history', () => {
     const list = [1, 2, 3, 4, 5, 6].map((d) => act('food', addDays(TODAY, -d), '12:00'));
     expect(findPatterns(toMap(list), pet, 1, ['12:00'], TODAY, [])).toEqual([]);
   });
+
+  it('also when the server wrote the noon stamp as +00:00', () => {
+    const list = [1, 2, 3, 4, 5, 6].map((d) => {
+      const a = act('food', addDays(TODAY, -d), '12:00');
+      return { ...a, createdAt: new Date(noonOf(a.day)).toISOString().replace(/\.000Z$/, '+00:00') };
+    });
+    expect(list[0].createdAt).toMatch(/\+00:00$/);
+    expect(findPatterns(toMap(list), pet, 1, ['12:00'], TODAY, [])).toEqual([]);
+  });
 });
 
 describe('walk pattern', () => {
@@ -90,6 +100,16 @@ describe('walk pattern', () => {
     const list = [-1, -2, -3, -4, -5].map((d, i) => act('walk', addDays(TODAY, d), i % 2 ? '17:50' : '18:20'));
     const p = findPatterns(toMap(list), pet, 2, SAVED, TODAY, []);
     expect(p).toEqual([{ id: 'walk:18', text: 'Os passeios costumam ser por volta das 18h.' }]);
+  });
+
+  const walkAt = (time: string) =>
+    findPatterns(toMap([1, 2, 3, 4, 5].map((d) => act('walk', addDays(TODAY, -d), time))), pet, 2, SAVED, TODAY, [])[0].text;
+
+  it('says "da 1h", "da meia-noite" and "do meio-dia"', () => {
+    expect(walkAt('01:00')).toBe('Os passeios costumam ser por volta da 1h.');
+    expect(walkAt('00:10')).toBe('Os passeios costumam ser por volta da meia-noite.');
+    expect(walkAt('12:10')).toBe('Os passeios costumam ser por volta do meio-dia.');
+    expect(walkAt('02:00')).toBe('Os passeios costumam ser por volta das 2h.');
   });
 });
 
@@ -112,7 +132,7 @@ describe('hard weekday', () => {
     }
     const p = findPatterns(toMap(list), pet, 2, SAVED, TODAY, []);
     expect(p.find((x) => x.id === 'weekday:0')?.text).toBe(
-      'Domingo é o dia mais corrido: é quando o dia fica incompleto.',
+      'Domingo costuma ser o dia mais corrido.',
     );
   });
 

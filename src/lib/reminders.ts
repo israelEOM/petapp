@@ -77,7 +77,7 @@ export interface PlannedReminder {
   title: string;
   body: string;
   /** route to open when tapped */
-  url: '/' | '/health';
+  url: '/' | '/health' | '/plus?reason=shield';
 }
 
 export interface PlanInput {
@@ -98,7 +98,9 @@ const TASK_NAMES = { water: 'a água', walk: 'o passeio', play: 'a brincadeira' 
 
 function missingTasks(log: DayLog, meals: number): string[] {
   const missing: string[] = [];
-  if (log.food < meals) missing.push(meals - log.food === 1 ? 'a refeição' : `as ${meals - log.food} refeições`);
+  // Mirrored in supabase/functions/due-reminders/index.ts.
+  const left = meals - log.food;
+  if (left > 0) missing.push(meals === 1 ? 'a comida' : left === 1 ? '1 refeição' : `as ${left} refeições`);
   for (const k of ['water', 'walk', 'play'] as const) if (!log[k]) missing.push(TASK_NAMES[k]);
   return missing;
 }
@@ -111,6 +113,8 @@ export function planReminders({ pet, meals, logs, health, reminders, trialEndsAt
   for (let d = 0; d < WINDOW_DAYS; d++) {
     const day = addDays(today, d);
     const log = { ...emptyLog(), ...logs[day] };
+    // Only today knows the streak: by a later day it may be gone, and the plan is rebuilt only when the app opens.
+    const dayStreak = d === 0 ? streak : 0;
 
     reminders.mealTimes.slice(0, meals).forEach((time, i) => {
       // Already served today: no nagging.
@@ -119,12 +123,12 @@ export function planReminders({ pet, meals, logs, health, reminders, trialEndsAt
     });
 
     if (reminders.morning) {
-      out.push({ id: `morning-${day}`, date: at(day, MORNING_TIME), ...morningNote({ pet, day, streak, facts }), url: '/' });
+      out.push({ id: `morning-${day}`, date: at(day, MORNING_TIME), ...morningNote({ pet, day, streak: dayStreak, facts }), url: '/' });
     }
 
     if (reminders.streak && !isComplete(log, meals)) {
       const missing = d === 0 ? missingTasks(log, meals) : [];
-      out.push({ id: `streak-${day}`, date: at(day, STREAK_TIME), ...closeDayCopy(pet, missing, streak), url: '/' });
+      out.push({ id: `streak-${day}`, date: at(day, STREAK_TIME), ...closeDayCopy(pet, missing, dayStreak), url: '/' });
     }
   }
 
@@ -166,7 +170,7 @@ export function planReminders({ pet, meals, logs, health, reminders, trialEndsAt
       date: at(addDays(dateKey(new Date(trialEndsAt)), -1), TRIAL_END_TIME),
       title: 'Seu teste do Pipoca Plus acaba amanhã',
       body: 'Depois disso, os escudos extras e as casinhas ficam bloqueados.',
-      url: '/',
+      url: '/plus?reason=shield',
     });
   }
 

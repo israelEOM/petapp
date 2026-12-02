@@ -2,6 +2,7 @@ import type { Activity, Pet } from '@/store/types';
 import { deriveLogs, isLive, noonOf } from './activities';
 import { addDays } from './dates';
 import { streakDay } from './gamification';
+import { art } from './pet';
 import { formatTime } from './reminders';
 
 /** A routine habit Pipoca noticed. The id carries its value, so a changed habit gets a new id. */
@@ -51,7 +52,7 @@ function mealPattern(recent: Activity[], pet: Pet, meals: number, saved: string[
   const times = samples.map((s) => toHHMM(Math.min(23 * 60 + 50, Math.round(median(s) / 10) * 10)));
   const names = times.map(formatTime);
   const spoken = names.length === 1 ? `às ${names[0]}` : `${names.slice(0, -1).map((t) => `às ${t}`).join(', ')} e às ${names[names.length - 1]}`;
-  const article = pet.sex === 'female' ? 'A' : 'O';
+  const article = art(pet).toUpperCase();
   const differs = times.some((t, i) => saved[i] === undefined || Math.abs(toMin(t) - toMin(saved[i])) >= 30);
   return {
     id: `meals:${times.join(',')}`,
@@ -64,7 +65,14 @@ function walkPattern(recent: Activity[]): Pattern | null {
   const mins = recent.filter((a) => a.kind === 'walk').map((a) => minuteOfDay(a.createdAt));
   if (mins.length < MIN_SAMPLES) return null;
   const hour = Math.min(23, Math.round(median(mins) / 60));
-  return { id: `walk:${hour}`, text: `Os passeios costumam ser por volta das ${formatTime(`${pad(hour)}:00`)}.` };
+  return { id: `walk:${hour}`, text: `Os passeios costumam ser por volta ${aroundHour(hour)}.` };
+}
+
+/** "da meia-noite", "da 1h", "do meio-dia", "das 18h". */
+function aroundHour(hour: number): string {
+  if (hour === 0) return 'da meia-noite';
+  if (hour === 12) return 'do meio-dia';
+  return `${hour === 1 ? 'da' : 'das'} ${formatTime(`${pad(hour)}:00`)}`;
 }
 
 /**
@@ -89,7 +97,7 @@ function weekdayPattern(activities: Record<string, Activity>, meals: number, tod
   const worst = missed.indexOf(Math.max(...missed));
   return {
     id: `weekday:${worst}`,
-    text: `${WEEKDAYS[worst]} é o dia mais corrido: é quando o dia fica incompleto.`,
+    text: `${WEEKDAYS[worst]} costuma ser o dia mais corrido.`,
   };
 }
 
@@ -108,7 +116,8 @@ export function findPatterns(
   const from = addDays(today, -(WINDOW_DAYS - 1));
   // Migrated or uploaded history is stamped at exactly noon of its day: not a real time, so skip it.
   const recent = Object.values(activities).filter(
-    (a) => routine(a) && a.day >= from && a.day <= today && a.createdAt !== noonOf(a.day),
+    // Compare instants: the server writes "+00:00" where noonOf writes "Z".
+    (a) => routine(a) && a.day >= from && a.day <= today && Date.parse(a.createdAt) !== Date.parse(noonOf(a.day)),
   );
   const found = [
     mealPattern(recent, pet, meals, savedMealTimes),

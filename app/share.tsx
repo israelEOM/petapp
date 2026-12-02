@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { NativeModules, Pressable, StyleSheet, Text, TurboModuleRegistry, View, type LayoutChangeEvent } from 'react-native';
+import { NativeModules, Platform, Pressable, StyleSheet, Text, TurboModuleRegistry, View, type LayoutChangeEvent } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -33,6 +33,9 @@ function loadNative(): { capture: Capture; share: Share } | null {
     return null;
   }
 }
+
+/** The web build can't save or share the card image. */
+const isWeb = Platform.OS === 'web';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -123,12 +126,12 @@ export default function Share() {
         })}
       </View>
 
-      {!!notice && (
+      {(isWeb || !!notice) && (
         <Text style={styles.notice} accessibilityLiveRegion="polite">
-          {notice}
+          {isWeb ? 'Compartilhe pelo app no celular' : notice}
         </Text>
       )}
-      <Button label="Compartilhar" onPress={send} icon="share-up" />
+      <Button label="Compartilhar" onPress={send} icon="share-up" disabled={isWeb} />
     </Screen>
   );
 }

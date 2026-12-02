@@ -19,7 +19,7 @@ import { useAccess } from '@/lib/useAccess';
 import { firstName, useFamily } from '@/store/useFamily';
 import { useOnboardingDraft } from '@/store/useOnboardingDraft';
 import { usePetStore } from '@/store/usePetStore';
-import { usePlus } from '@/store/usePlus';
+import { useIsPlus, usePlus } from '@/store/usePlus';
 import { accountsEnabled, useSession } from '@/store/useSession';
 import { colors, fonts, radius } from '@/theme';
 
@@ -39,6 +39,7 @@ export default function Achievements() {
   const resetDraft = useOnboardingDraft((s) => s.reset);
   const devPlus = usePlus((s) => s.devPlus);
   const setDevPlus = usePlus((s) => s.setDevPlus);
+  const isPlus = useIsPlus();
 
   const today = dateKey();
   const level = levelInfo(xp);
@@ -85,8 +86,9 @@ export default function Achievements() {
         <ReadingCard
           reading={readingFor({ ...pet, meals, walkMinutes })}
           petName={`${de(pet)} ${pet.name}`}
-          unlocked={level.level >= READING_UNLOCK_LEVEL}
-          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL}`}
+          unlocked={isPlus || level.level >= READING_UNLOCK_LEVEL}
+          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL} ou com o Plus`}
+          onLockedPress={() => router.push({ pathname: '/plus', params: { reason: 'reading' } })}
         />
       )}
 

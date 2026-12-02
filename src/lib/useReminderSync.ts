@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 
 import { useFamily } from '@/store/useFamily';
 import { usePetStore } from '@/store/usePetStore';
+import { usePlus } from '@/store/usePlus';
 import { applyPlan, configureNotifications, notificationsSupported } from './notifications';
 import { planReminders } from './reminders';
 
@@ -22,7 +23,7 @@ export function syncReminders(): Promise<void> {
       const reminders = shared ? { ...s.reminders, mealTimes: [], streak: false } : s.reminders;
       const plan =
         s.onboarded && s.pet
-          ? planReminders({ pet: s.pet, meals: s.routine.meals, logs: s.logs, health: s.health, reminders })
+          ? planReminders({ pet: s.pet, meals: s.routine.meals, logs: s.logs, health: s.health, reminders, trialEndsAt: usePlus.getState().trialEndsAt })
           : [];
       return applyPlan(plan);
     })
@@ -60,6 +61,11 @@ export function useReminderSync() {
       clearTimeout(timer);
       timer = setTimeout(syncReminders, 400);
     });
+    const unsubPlus = usePlus.subscribe((s, prev) => {
+      if (s.trialEndsAt === prev.trialEndsAt) return;
+      clearTimeout(timer);
+      timer = setTimeout(syncReminders, 400);
+    });
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') syncReminders();
     });
@@ -67,6 +73,7 @@ export function useReminderSync() {
       clearTimeout(timer);
       unsubStore();
       unsubFamily();
+      unsubPlus();
       appState.remove();
     };
   }, []);

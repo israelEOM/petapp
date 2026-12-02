@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACTION_MS } from '@/lib/mascot';
 import type { Reading } from '@/lib/reading';
@@ -13,10 +13,12 @@ interface ReadingCardProps {
   /** the second part shows only once unlocked */
   unlocked: boolean;
   lockLabel: string;
+  /** makes the lock pill tappable (opens the Plus offer) */
+  onLockedPress?: () => void;
 }
 
 /** "O jeito do Thor": the personality card from onboarding, also shown on Conquistas. */
-export function ReadingCard({ reading, petName, unlocked, lockLabel }: ReadingCardProps) {
+export function ReadingCard({ reading, petName, unlocked, lockLabel, onLockedPress }: ReadingCardProps) {
   // Pipoca acts out the archetype, then pauses, on a loop.
   const [key, setKey] = useState(1);
   useEffect(() => {
@@ -41,10 +43,15 @@ export function ReadingCard({ reading, petName, unlocked, lockLabel }: ReadingCa
             <View style={styles.ghostLine} />
             <View style={[styles.ghostLine, { width: '80%' }]} />
             <View style={[styles.ghostLine, { width: '55%' }]} />
-            <View style={styles.lockPill}>
+            <Pressable
+              style={[styles.lockPill, onLockedPress && styles.lockTap]}
+              disabled={!onLockedPress}
+              onPress={onLockedPress}
+              accessibilityRole={onLockedPress ? 'button' : undefined}
+            >
               <Icon name="lock" size={16} color={colors.ink} strokeWidth={2.4} />
               <Text style={styles.lockText}>{lockLabel}</Text>
-            </View>
+            </Pressable>
           </View>
         )}
       </View>
@@ -60,6 +67,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   line: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.ink },
   more: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
+  lockTap: { minHeight: 44 },
   locked: { gap: 8, paddingTop: 6 },
   ghostLine: { height: 12, borderRadius: 6, backgroundColor: '#ECE8F8', width: '100%' },
   lockPill: {

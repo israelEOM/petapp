@@ -8,6 +8,7 @@ import { de } from './pet';
 
 export const STREAK_TIME = '20:00';
 export const HEALTH_TIME = '09:00';
+export const TRIAL_END_TIME = '10:00';
 /** How many days of meal and streak reminders to keep queued; refreshed every time the app opens. */
 const WINDOW_DAYS = 7;
 /** iOS keeps at most 64 pending local notifications per app. */
@@ -84,6 +85,8 @@ export interface PlanInput {
   logs: Record<string, DayLog>;
   health: HealthItem[];
   reminders: Reminders;
+  /** end of the local Plus trial; a heads-up goes out the day before */
+  trialEndsAt?: string | null;
 }
 
 const TASK_NAMES = { water: 'água', walk: 'passeio', play: 'brincar' } as const;
@@ -100,7 +103,7 @@ function joinPt(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
 }
 
-export function planReminders({ pet, meals, logs, health, reminders }: PlanInput, now: Date = new Date()): PlannedReminder[] {
+export function planReminders({ pet, meals, logs, health, reminders, trialEndsAt }: PlanInput, now: Date = new Date()): PlannedReminder[] {
   if (!reminders.enabled) return [];
   const today = dateKey(now);
   const name = pet.name;
@@ -175,6 +178,16 @@ export function planReminders({ pet, meals, logs, health, reminders }: PlanInput
         url: '/health',
       });
     }
+  }
+
+  if (trialEndsAt) {
+    out.push({
+      id: 'trial-end',
+      date: at(addDays(dateKey(new Date(trialEndsAt)), -1), TRIAL_END_TIME),
+      title: 'Seu teste do Pipoca Plus acaba amanhã',
+      body: 'Depois disso, os escudos extras e as casinhas ficam bloqueados.',
+      url: '/',
+    });
   }
 
   return out

@@ -35,6 +35,8 @@ let again = false;
 let backoff = 0;
 let channel: RealtimeChannel | null = null;
 let channelPet: string | null = null;
+/** The shield warning is logged once per app session, not on every push. */
+let shieldWarned = false;
 
 interface HealthRow {
   item_id: string;
@@ -68,11 +70,14 @@ async function push(petId: string) {
     if (error && error.code !== '42501') throw error;
   }
   // Shields go on their own: a server that doesn't accept the 'shield' kind yet must not hold back
-  // the rest. They stay in the outbox and retry on the next sync.
+  // the rest. They stay in the outbox and retry on the next sync. Two phones may write the same
+  // shield id; the first row wins and a duplicate is ignored (and counts as pushed), because the
+  // append-only guard refuses any change to an existing row.
   if (shields.length) {
-    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id' });
+    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id', ignoreDuplicates: true });
     if (error && error.code !== '42501') {
-      console.warn('[sync] streak shields not accepted by the server yet', error.message);
+      if (!shieldWarned) console.warn('[sync] streak shields not accepted by the server yet', error.message);
+      shieldWarned = true;
       for (const r of shields) delete sent[r.id];
     }
   }

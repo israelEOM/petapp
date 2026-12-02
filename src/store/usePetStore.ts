@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { activitiesFromLegacy, deriveLogs, deriveXp, mergeActivities, tapChanges } from '@/lib/activities';
+import { activitiesFromLegacy, deriveLogs, deriveXp, mergeActivities, noonOf, tapChanges } from '@/lib/activities';
 import { dateKey } from '@/lib/dates';
 import { BADGES, badgeContext, countRun, streakDay } from '@/lib/gamification';
 import { legacyUuid, newId } from '@/lib/ids';
@@ -208,7 +208,8 @@ export const usePetStore = create<PetState>()(
             kind: 'shield',
             healthItemId: null,
             day,
-            createdAt: new Date().toISOString(),
+            // Same on every phone (the id is too), so a row written by two phones is identical.
+            createdAt: noonOf(day),
             deletedAt: null,
             userId: null,
           };

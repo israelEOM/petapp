@@ -86,7 +86,7 @@ export async function linkLocalPet(userId: string, petId: string, snapshot: Loca
   // refuses them, and they're still in the outbox (queued when used), so sync retries them.
   const shields = all.filter((r) => r.kind === 'shield');
   if (shields.length) {
-    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id' });
+    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id', ignoreDuplicates: true });
     if (error) console.warn('[link] streak shields not accepted by the server yet', error.message);
   }
 

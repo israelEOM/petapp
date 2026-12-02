@@ -99,6 +99,11 @@ describe('shieldToUse', () => {
     expect(shieldToUse(h.logs, MEALS, h.today, false)).toBeNull();
   });
 
+  it('shield used, then missed again with stock 1', () => {
+    const h = days(TUE, 'xxxxxxxs.');
+    expect(shieldToUse(h.logs, MEALS, h.today, false)).toBeNull();
+  });
+
   it('does nothing when yesterday already counts', () => {
     const h = days(TUE, 'xxxxxxxs');
     expect(shieldToUse(h.logs, MEALS, h.today, false)).toBeNull();

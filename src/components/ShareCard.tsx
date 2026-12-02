@@ -28,9 +28,12 @@ export function ShareCard({ theme, scene, petName, headline, lines }: Props) {
         <Image source={IDLE} style={styles.pipoca} resizeMode="contain" accessibilityIgnoresInvertColors />
       </ImageBackground>
       <View style={styles.panel}>
-        <Text style={[styles.pet, { color: c.accent }]} numberOfLines={1}>
-          {petName}
-        </Text>
+        {/* the headline already names the pet when there's no badge */}
+        {!headline.includes(petName) && (
+          <Text style={[styles.pet, { color: c.accent }]} numberOfLines={1}>
+            {petName}
+          </Text>
+        )}
         <Text style={[styles.headline, { color: c.text }]} numberOfLines={2}>
           {headline}
         </Text>
@@ -50,7 +53,7 @@ export function ShareCard({ theme, scene, petName, headline, lines }: Props) {
 
 const styles = StyleSheet.create({
   card: { width: CARD_W, height: CARD_H, overflow: 'hidden' },
-  scene: { height: 380, alignItems: 'center', justifyContent: 'flex-end' },
+  scene: { width: CARD_W, height: 380, alignItems: 'center', justifyContent: 'flex-end' },
   pipoca: { width: 280, height: 280, marginBottom: -24 },
   panel: { flex: 1, paddingHorizontal: 24, paddingTop: 32, paddingBottom: 20, gap: 4 },
   pet: { fontFamily: fonts.black, fontSize: 15, letterSpacing: 1 },

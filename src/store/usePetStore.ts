@@ -60,9 +60,12 @@ interface PetState {
   facts: Partial<Record<FactId, PetFact>>;
   /** facts edited on this phone and not yet on the server */
   factsOutbox: FactId[];
+  /** ids of patterns the owner said are wrong; they stay hidden */
+  hiddenPatterns: string[];
 
   completeOnboarding: (pet: Pet, routine: Routine, reminders: Reminders, health: HealthItem[]) => void;
   setReminders: (patch: Partial<Reminders>) => void;
+  hidePattern: (id: string) => void;
   tapTask: (task: TaskId) => void;
   markHealthDone: (id: string) => void;
   /**
@@ -101,6 +104,7 @@ const initial = {
   syncCursor: null as string | null,
   facts: {} as Partial<Record<FactId, PetFact>>,
   factsOutbox: [] as FactId[],
+  hiddenPatterns: [] as string[],
 };
 
 function unlockNew(badges: string[], logs: Record<string, DayLog>, health: HealthItem[], meals: number) {
@@ -240,6 +244,8 @@ export const usePetStore = create<PetState>()(
           factsOutbox: s.factsOutbox.filter((id) => sent[id] === undefined || s.facts[id]?.updatedAt !== sent[id]),
         })),
 
+      hidePattern: (id) => set((s) => (s.hiddenPatterns.includes(id) ? s : { hiddenPatterns: [...s.hiddenPatterns, id] })),
+
       dismissBadge: () => set({ pendingBadge: null }),
 
       setCloudPetId: (cloudPetId) => set({ cloudPetId }),
@@ -307,7 +313,7 @@ export const usePetStore = create<PetState>()(
     }),
     {
       name: 'petapp-store',
-      version: 5,
+      version: 6,
       migrate: async (persisted, version) => {
         const state = persisted as Partial<PetState> & { logs?: Record<string, DayLog>; xp?: number };
         // v1 had no reminders: start them off, matching the saved meal count.
@@ -332,6 +338,8 @@ export const usePetStore = create<PetState>()(
         }
         // v5 adds the daily good-morning note, on for anyone who already has reminders on.
         if (version < 5 && state.reminders) state.reminders = { ...state.reminders, morning: !!state.reminders.enabled };
+        // v6 adds the patterns marked wrong.
+        if (version < 6) state.hiddenPatterns = [];
         return state as PetState;
       },
       // Logs and XP aren't stored; rebuild them from the activities on load.
@@ -357,6 +365,7 @@ export const usePetStore = create<PetState>()(
         syncCursor: s.syncCursor,
         facts: s.facts,
         factsOutbox: s.factsOutbox,
+        hiddenPatterns: s.hiddenPatterns,
       }),
     },
   ),

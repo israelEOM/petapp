@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
 import { Screen } from '@/components/Screen';
+import { dateKey } from '@/lib/dates';
 import { reactMascot } from '@/lib/mascot';
+import { findPatterns } from '@/lib/patterns';
 import { de } from '@/lib/pet';
 import { haptic } from '@/lib/platform';
 import { useAccess } from '@/lib/useAccess';
@@ -30,9 +32,21 @@ export default function PipocaMemory() {
   const pet = usePetStore((s) => s.pet);
   const facts = usePetStore((s) => s.facts);
   const setFact = usePetStore((s) => s.setFact);
+  const activities = usePetStore((s) => s.activities);
+  const meals = usePetStore((s) => s.routine.meals);
+  const reminders = usePetStore((s) => s.reminders);
+  const hidden = usePetStore((s) => s.hiddenPatterns);
+  const hidePattern = usePetStore((s) => s.hidePattern);
+  const setReminders = usePetStore((s) => s.setReminders);
   const { canLog } = useAccess();
   const [draft, setDraft] = useState<Partial<Record<FactId, string>>>({});
   const [cheer, setCheer] = useState(0);
+  const [synced, setSynced] = useState<string[]>([]);
+
+  const patterns = useMemo(
+    () => (pet ? findPatterns(activities, pet, meals, reminders.mealTimes, dateKey(), hidden) : []),
+    [activities, pet, meals, reminders.mealTimes, hidden],
+  );
 
   if (!pet) return null;
 
@@ -69,6 +83,52 @@ export default function PipocaMemory() {
           <Text style={styles.subtitle}>Se algo estiver errado, corrija aqui. Fica certo para toda a família.</Text>
         </View>
       </View>
+
+      {patterns.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <Text style={styles.section} accessibilityRole="header">
+            O que eu percebi
+          </Text>
+          {patterns.map((p) => {
+            return (
+              <View key={p.id} style={styles.pattern}>
+                <Text style={styles.patternText}>{p.text}</Text>
+                <View style={styles.patternActions}>
+                  {canLog && (p.mealTimes || synced.includes(p.id)) && (
+                    <Pressable
+                      disabled={synced.includes(p.id)}
+                      onPress={() => {
+                        if (p.mealTimes) setReminders({ mealTimes: p.mealTimes });
+                        setSynced((l) => [...l, p.id]);
+                        haptic.success();
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: synced.includes(p.id) }}
+                      style={({ pressed }) => [styles.action, styles.actionPrimary, pressed && { opacity: 0.7 }]}
+                    >
+                      <Text style={styles.actionPrimaryText}>
+                        {synced.includes(p.id) ? 'Lembretes atualizados' : 'Me lembrar nesses horários'}
+                      </Text>
+                    </Pressable>
+                  )}
+                  {canLog && (
+                    <Pressable
+                      onPress={() => {
+                        hidePattern(p.id);
+                        haptic.light();
+                      }}
+                      accessibilityRole="button"
+                      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+                    >
+                      <Text style={styles.actionText}>Não é bem assim</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      )}
 
       <View style={styles.card}>
         {FACTS.map((f, i) => (
@@ -114,5 +174,20 @@ const styles = StyleSheet.create({
   rowBorder: { borderBottomWidth: 1, borderBottomColor: '#EEEAF8' },
   label: { fontFamily: fonts.black, fontSize: 13, color: colors.primary },
   input: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink, minHeight: 44, paddingVertical: 8 },
+  section: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  pattern: { backgroundColor: colors.card, borderRadius: radius.lg - 4, padding: 16, gap: 10 },
+  patternText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
+  patternActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  action: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEEAF8',
+  },
+  actionPrimary: { backgroundColor: colors.primary },
+  actionText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary },
+  actionPrimaryText: { fontFamily: fonts.black, fontSize: 14, color: '#FFFFFF' },
   note: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
 });

@@ -2,7 +2,7 @@ import type { Pet, Reminders } from '@/store/types';
 import { planReminders } from '../reminders';
 
 const pet: Pet = { name: 'Thor', species: 'dog', breed: '', birth: '', weightKg: '', sex: 'male' };
-const reminders: Reminders = { enabled: true, mealTimes: [], streak: false, health: false };
+const reminders: Reminders = { enabled: true, mealTimes: [], streak: false, health: false, morning: false };
 const now = new Date(2026, 11, 2, 12, 0, 0);
 const plan = (trialEndsAt: string | null) =>
   planReminders({ pet, meals: 1, logs: {}, health: [], reminders, trialEndsAt }, now);

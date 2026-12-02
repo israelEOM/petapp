@@ -7,6 +7,8 @@ import { useFamily } from '@/store/useFamily';
 import { usePetStore } from '@/store/usePetStore';
 import { usePlus } from '@/store/usePlus';
 import { applyPlan, configureNotifications, notificationsSupported } from './notifications';
+import { countRun, streakDay } from './gamification';
+import { dateKey } from './dates';
 import { planReminders } from './reminders';
 
 let queue: Promise<void> = Promise.resolve();
@@ -23,7 +25,10 @@ export function syncReminders(): Promise<void> {
       const reminders = shared ? { ...s.reminders, mealTimes: [], streak: false } : s.reminders;
       const plan =
         s.onboarded && s.pet
-          ? planReminders({ pet: s.pet, meals: s.routine.meals, logs: s.logs, health: s.health, reminders, trialEndsAt: usePlus.getState().trialEndsAt })
+          ? planReminders({ pet: s.pet, meals: s.routine.meals, logs: s.logs, health: s.health, reminders, trialEndsAt: usePlus.getState().trialEndsAt,
+              facts: s.facts,
+              streak: countRun(s.logs, dateKey(new Date()), (l) => streakDay(l, s.routine.meals)),
+            })
           : [];
       return applyPlan(plan);
     })
@@ -48,6 +53,7 @@ export function useReminderSync() {
         s.logs === prev.logs &&
         s.health === prev.health &&
         s.reminders === prev.reminders &&
+        s.facts === prev.facts &&
         s.routine === prev.routine &&
         s.pet === prev.pet &&
         s.onboarded === prev.onboarded

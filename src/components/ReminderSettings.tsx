@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { canShift, formatTime, shiftTime, STREAK_TIME } from '@/lib/reminders';
+import { MORNING_TIME } from '@/lib/voice';
 import { haptic } from '@/lib/platform';
 import type { Reminders } from '@/store/types';
 import { colors, fonts, radius } from '@/theme';
@@ -61,6 +62,14 @@ export function ReminderSettings({ value, meals, onChange, disabled = false }: R
           value={value.streak}
           disabled={disabled}
           onValueChange={(streak) => onChange({ streak })}
+        />
+        <View style={styles.divider} />
+        <ToggleRow
+          title="Bom dia do Pipoca"
+          hint={`Uma mensagem por dia, às ${formatTime(MORNING_TIME)}`}
+          value={value.morning}
+          disabled={disabled}
+          onValueChange={(morning) => onChange({ morning })}
         />
         <View style={styles.divider} />
         <ToggleRow

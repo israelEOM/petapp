@@ -307,7 +307,7 @@ export const usePetStore = create<PetState>()(
     }),
     {
       name: 'petapp-store',
-      version: 4,
+      version: 5,
       migrate: async (persisted, version) => {
         const state = persisted as Partial<PetState> & { logs?: Record<string, DayLog>; xp?: number };
         // v1 had no reminders: start them off, matching the saved meal count.
@@ -330,6 +330,8 @@ export const usePetStore = create<PetState>()(
           state.facts = {};
           state.factsOutbox = [];
         }
+        // v5 adds the daily good-morning note, on for anyone who already has reminders on.
+        if (version < 5 && state.reminders) state.reminders = { ...state.reminders, morning: !!state.reminders.enabled };
         return state as PetState;
       },
       // Logs and XP aren't stored; rebuild them from the activities on load.

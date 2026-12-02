@@ -75,6 +75,8 @@ export interface Reminders {
   streak: boolean;
   /** heads-up before and on health due dates */
   health: boolean;
+  /** daily "Bom dia" note from Pipoca */
+  morning: boolean;
 }
 
 /** Things Pipoca remembers about the pet ("O que o Pipoca sabe"). Editable by the family. */

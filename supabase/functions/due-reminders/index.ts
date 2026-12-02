@@ -114,24 +114,26 @@ Deno.serve(async (req) => {
       planned.push({
         key: `meal:${p.pet_id}:${p.user_id}:${local.day}:${i}`,
         userId: p.user_id,
-        title: 'Hora da comida!',
-        body: pet.meals === 1 ? `A refeição ${of(pet)} é agora. Ninguém registrou ainda.` : `${i + 1}ª refeição ${of(pet)}. Ninguém registrou ainda.`,
+        // mirrors mealCopy in src/lib/voice.ts
+        title: 'Tô com fome!',
+        body: `Já é hora d${pet.meals === 1 ? 'a comida' : `a ${i + 1}ª refeição`} ${of(pet)}. Me avisa quando servir?`,
       });
     }
 
     if (p.streak && isDue(STREAK_TIME, local.minutes)) {
       const log = await logFor(p.pet_id, local.day);
       const missing: string[] = [];
-      if (log.food < pet.meals) missing.push(pet.meals - log.food > 1 ? `${pet.meals - log.food} refeições` : 'comida');
-      if (!log.water) missing.push('água');
-      if (!log.walk) missing.push('passeio');
-      if (!log.play) missing.push('brincar');
+      if (log.food < pet.meals) missing.push(pet.meals - log.food > 1 ? `as ${pet.meals - log.food} refeições` : 'a comida');
+      if (!log.water) missing.push('a água');
+      if (!log.walk) missing.push('o passeio');
+      if (!log.play) missing.push('a brincadeira');
       if (missing.length) {
         planned.push({
           key: `streak:${p.pet_id}:${p.user_id}:${local.day}`,
           userId: p.user_id,
-          title: 'Ainda dá tempo de fechar o dia',
-          body: `${missing.length > 1 || pet.meals - log.food > 1 ? 'Faltam' : 'Falta'} ${joinPt(missing)} para completar o dia ${of(pet)}.`,
+          // mirrors closeDayCopy in src/lib/voice.ts (the server doesn't know the streak: no streak title)
+          title: 'Bora fechar o dia?',
+          body: `${missing.length > 1 || missing[0].startsWith('as ') ? 'Faltam' : 'Falta'} ${joinPt(missing)} pra gente completar o dia.`,
         });
       }
     }

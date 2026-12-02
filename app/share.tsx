@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { NativeModules, Pressable, StyleSheet, Text, TurboModuleRegistry, View, type LayoutChangeEvent } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -9,6 +9,7 @@ import { CARD_H, CARD_W, ShareCard } from '@/components/ShareCard';
 import { BADGES, countRun, levelInfo, streakDay } from '@/lib/gamification';
 import { dateKey } from '@/lib/dates';
 import { readingFor } from '@/lib/reading';
+import { shareAvailable } from '@/lib/shareNative';
 import { visibleScene } from '@/lib/scenes';
 import { CARD_THEMES, THEME_ORDER, shareCardText, themeLocked, type CardTheme } from '@/lib/shareCard';
 import { usePetStore } from '@/store/usePetStore';
@@ -25,7 +26,8 @@ function loadNative(): { capture: Capture; share: Share } | null {
     const shot = require('react-native-view-shot') as { captureRef: Capture };
     const sharing = require('expo-sharing') as { shareAsync: Share };
     /* eslint-enable @typescript-eslint/no-require-imports */
-    if (typeof shot.captureRef !== 'function' || typeof sharing.shareAsync !== 'function') return null;
+    const viewShotNative = NativeModules.RNViewShot ?? TurboModuleRegistry.get('RNViewShot');
+    if (!shareAvailable({ viewShot: shot, sharing, viewShotNative })) return null;
     return { capture: shot.captureRef, share: sharing.shareAsync };
   } catch {
     return null;
@@ -47,6 +49,10 @@ export default function Share() {
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [theme, setTheme] = useState<CardTheme>('roxo');
   const [notice, setNotice] = useState('');
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const onLayout = (e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+  // Fit the 360x640 card in the measured area (never above 1); applied on the wrapper, not the captured node.
+  const scale = box.w > 0 ? Math.min(1, box.w / CARD_W, box.h / CARD_H) : 0.8;
 
   if (!pet) return null;
   const level = levelInfo(xp);
@@ -88,8 +94,8 @@ export default function Share() {
         </Pressable>
       </View>
 
-      <View style={styles.preview}>
-        <View style={styles.scaled}>
+      <View style={styles.preview} onLayout={onLayout}>
+        <View style={[styles.scaled, { transform: [{ scale }] }]}>
           <View ref={cardRef} collapsable={false}>
             <ShareCard theme={theme} scene={visibleScene(savedScene, level.level, plus)} petName={pet.name} headline={text.headline} lines={text.lines} />
           </View>
@@ -122,7 +128,7 @@ export default function Share() {
           {notice}
         </Text>
       )}
-      <Button label="Compartilhar" onPress={send} icon="star" />
+      <Button label="Compartilhar" onPress={send} icon="share-up" />
     </Screen>
   );
 }
@@ -133,7 +139,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 26, color: colors.ink },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   preview: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  scaled: { transform: [{ scale: 0.8 }], borderRadius: 24, overflow: 'hidden' },
+  scaled: { borderRadius: 24, overflow: 'hidden' },
   themes: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   dotHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.border },

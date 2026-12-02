@@ -51,6 +51,7 @@ const ICONS = {
       <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
+  'share-up': <Path d="M12 15V4M8 7.5L12 4l4 3.5M7 10H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 10h-1" />,
   'chevron-left': <Path d="M15 5l-7 7 7 7" />,
   'chevron-right': <Path d="M9 5l7 7-7 7" />,
   pill: (

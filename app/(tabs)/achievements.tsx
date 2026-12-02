@@ -73,7 +73,7 @@ export default function Achievements() {
             </Text>
           </View>
           <Pressable onPress={() => router.push('/share')} accessibilityRole="button" accessibilityLabel="Compartilhar card" style={styles.shareBtn}>
-            <Icon name="star" size={22} color={colors.yellow} />
+            <Icon name="share-up" size={22} color={colors.yellow} />
           </Pressable>
           <Pressable onPress={() => reactMascot('hop')} accessibilityRole="button" accessibilityLabel="Pipoca" hitSlop={4}>
             <Mascot size={84} follow mood="happy" shadow={false} />

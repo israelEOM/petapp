@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
+import { SceneVignette } from '@/components/PipocaScene';
 import { Screen } from '@/components/Screen';
 import { reactMascot } from '@/lib/mascot';
 import { de } from '@/lib/pet';
@@ -60,14 +61,14 @@ export default function PipocaMemory() {
         </Pressable>
       </View>
 
+      <SceneVignette height={132}>
+        <Mascot size={116} mood="happy" action="perk" actionKey={cheer} />
+      </SceneVignette>
       <View style={styles.head}>
-        <Mascot size={96} mood="happy" action="perk" actionKey={cheer} />
-        <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.title} accessibilityRole="header">
             O que eu sei {de(pet)} {pet.name}
           </Text>
-          <Text style={styles.subtitle}>Se algo estiver errado, corrija aqui. Fica certo para toda a família.</Text>
-        </View>
+          <Text style={styles.subtitle}>{canLog ? 'As anotações são compartilhadas com a família.' : 'Você acompanha este pet e pode ler as anotações da família.'}</Text>
       </View>
 
       <View style={styles.card}>
@@ -79,7 +80,7 @@ export default function PipocaMemory() {
               onChangeText={(v) => setDraft((d) => ({ ...d, [f.id]: v }))}
               onEndEditing={() => save(f.id)}
               onSubmitEditing={() => save(f.id)}
-              placeholder={f.placeholder}
+              placeholder={canLog ? f.placeholder : 'Sem anotação'}
               placeholderTextColor={colors.muted}
               editable={canLog}
               maxLength={200}
@@ -91,7 +92,6 @@ export default function PipocaMemory() {
         ))}
       </View>
 
-      {!canLog && <Text style={styles.note}>Você acompanha este pet, então só pode ler.</Text>}
     </Screen>
   );
 }
@@ -106,13 +106,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontFamily: fonts.display, fontSize: 24, color: colors.ink },
+  head: { gap: 4 },
+  title: { fontFamily: fonts.display, fontSize: 30, color: colors.ink },
   subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg - 4, paddingHorizontal: 16 },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg - 4, paddingHorizontal: 16 },
   row: { paddingVertical: 12, gap: 4 },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: '#EEEAF8' },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
   label: { fontFamily: fonts.black, fontSize: 13, color: colors.primary },
   input: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink, minHeight: 44, paddingVertical: 8 },
-  note: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
 });

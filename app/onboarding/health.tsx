@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   subtitle: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md + 4, padding: 16, gap: 12 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemIcon: {
     width: 40,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   optionText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
-  monthRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 4 },
+  monthRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, paddingTop: 4 },
   monthLabel: { flex: 1, fontFamily: fonts.bold, fontSize: 14, color: colors.subtle },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   monthButton: {

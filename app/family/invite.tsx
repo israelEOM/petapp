@@ -4,7 +4,7 @@ import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { addDays, dateKey, formatShort } from '@/lib/dates';
 import { FamilyError, createInvite, inviteLink } from '@/lib/family';
@@ -16,10 +16,10 @@ import { colors, fonts, radius } from '@/theme';
 
 type InviteRole = Exclude<Role, 'owner'>;
 
-const ROLES: { id: InviteRole; title: string; hint: string }[] = [
-  { id: 'caregiver', title: 'Cuidador', hint: 'Registra comida, passeios e saúde, e vê tudo' },
-  { id: 'sitter', title: 'Pet sitter', hint: 'Registra só até a data que você escolher' },
-  { id: 'viewer', title: 'Só acompanhar', hint: 'Vê tudo o que acontece, mas não registra' },
+const ROLES: { id: InviteRole; title: string; hint: string; icon: IconName; tint: string }[] = [
+  { id: 'caregiver', title: 'Cuidador', hint: 'Registra comida, passeios e saúde, e vê tudo', icon: 'users', tint: colors.greenSoft },
+  { id: 'sitter', title: 'Pet sitter', hint: 'Registra só até a data que você escolher', icon: 'calendar', tint: colors.yellowSoft },
+  { id: 'viewer', title: 'Só acompanhar', hint: 'Pode ver o histórico', icon: 'user', tint: colors.purpleSoft },
 ];
 
 const SITTER_DAYS = [3, 7, 14, 30];
@@ -83,7 +83,7 @@ export default function InviteScreen() {
           <Icon name="chevron-left" size={22} />
         </Pressable>
         <Text style={styles.title} accessibilityRole="header">
-          Convidar
+          Convidar alguém
         </Text>
       </View>
 
@@ -104,6 +104,9 @@ export default function InviteScreen() {
                   accessibilityState={{ checked: on }}
                   style={[styles.option, on && styles.optionOn]}
                 >
+                  <View style={[styles.optionIcon, { backgroundColor: r.tint }]}>
+                    <Icon name={r.icon} size={20} />
+                  </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.optionTitle}>{r.title}</Text>
                     <Text style={styles.optionHint}>{r.hint}</Text>
@@ -150,12 +153,12 @@ export default function InviteScreen() {
             <Text style={styles.code} accessibilityLabel={`Código ${code.split('').join(' ')}`} selectable>
               {code}
             </Text>
+            <Text style={styles.expiry}>Convite para uma pessoa · válido por 48 horas</Text>
             <View style={styles.qr} aria-hidden>
               <QRCode value={inviteLink(code)} size={180} color={colors.ink} backgroundColor="#FFFFFF" />
             </View>
             <Text style={styles.optionHint}>
-              Na outra pessoa: “Tenho um convite” no PetApp, depois digite o código ou leia o QR code. Vale por 48 horas e para uma
-              pessoa.
+              Quem receber pode tocar em “Tenho um convite” no PetApp e digitar o código ou ler o QR code.
             </Text>
           </View>
           <Button label="Enviar pelo WhatsApp" icon="share" onPress={share} />
@@ -179,8 +182,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md + 4,
     padding: 16,
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: colors.border,
   },
+  optionIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   optionOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   optionTitle: { fontFamily: fonts.black, fontSize: 16, color: colors.ink },
   optionHint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
@@ -205,5 +209,6 @@ const styles = StyleSheet.create({
   error: { fontFamily: fonts.bold, fontSize: 14, color: colors.warn },
   codeCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, gap: 14, alignItems: 'center' },
   code: { fontFamily: fonts.display, fontSize: 40, letterSpacing: 6, color: colors.primary },
+  expiry: { fontFamily: fonts.bold, fontSize: 13, color: colors.warn, textAlign: 'center' },
   qr: { padding: 12, backgroundColor: '#FFFFFF', borderRadius: radius.md },
 });

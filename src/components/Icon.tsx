@@ -75,6 +75,14 @@ const ICONS = {
   ),
   minus: <Path d="M5 12h14" />,
   close: <Path d="M6 6l12 12M18 6L6 18" />,
+  picture: (
+    <>
+      <Rect x={3} y={4} width={18} height={16} rx={2} />
+      <Circle cx={9} cy={9} r={1.5} />
+      <Path d="m4 16 4-3 3 2 4-4 5 5" />
+    </>
+  ),
+  moon: <Path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11Z" />,
   user: (
     <>
       <Circle cx="12" cy="8" r="4" />

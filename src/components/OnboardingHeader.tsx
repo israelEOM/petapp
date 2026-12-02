@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts } from '@/theme';
 import { Icon } from './Icon';
-import { ProgressBar } from './ProgressBar';
 
 interface OnboardingHeaderProps {
   step: number;
@@ -22,8 +21,10 @@ export function OnboardingHeader({ step, total = 6 }: OnboardingHeaderProps) {
       >
         <Icon name="chevron-left" size={22} />
       </Pressable>
-      <View style={styles.bar}>
-        <ProgressBar progress={step / total} height={10} trackColor="#E4DFF7" />
+      <View style={styles.bar} aria-hidden>
+        {Array.from({ length: total }, (_, index) => (
+          <View key={index} style={[styles.segment, index < step && styles.segmentDone]} />
+        ))}
       </View>
       <Text style={styles.label} accessibilityLabel={`Passo ${step} de ${total}`}>
         {step} de {total}
@@ -42,6 +43,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bar: { flex: 1 },
+  bar: { flex: 1, flexDirection: 'row', gap: 4 },
+  segment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: colors.border },
+  segmentDone: { backgroundColor: colors.primary },
   label: { fontFamily: fonts.black, fontSize: 13, color: colors.subtle },
 });

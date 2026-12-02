@@ -63,6 +63,7 @@ export default function RemindersScreen() {
 
       <View style={styles.card}>
         <ToggleRow
+          icon="bell"
           title="Lembretes ativados"
           hint="Avisos no celular, mesmo com o app fechado"
           value={reminders.enabled}
@@ -88,6 +89,7 @@ export default function RemindersScreen() {
       {access.shared && (
         <View style={styles.card}>
           <ToggleRow
+            icon="users"
             title="Avisos da família"
             hint={`Quando alguém registra um cuidado ${pet ? `${de(pet)} ${pet.name}` : ''}`}
             value={notifyFamily}

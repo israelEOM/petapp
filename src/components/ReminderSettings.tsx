@@ -4,7 +4,7 @@ import { canShift, formatTime, shiftTime, STREAK_TIME } from '@/lib/reminders';
 import { haptic } from '@/lib/platform';
 import type { Reminders } from '@/store/types';
 import { colors, fonts, radius } from '@/theme';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 interface ReminderSettingsProps {
   value: Reminders;
@@ -26,7 +26,7 @@ export function ReminderSettings({ value, meals, onChange, disabled = false }: R
   return (
     <View style={[styles.wrap, disabled && styles.dim]} pointerEvents={disabled ? 'none' : 'auto'}>
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Hora da comida</Text>
+        <Text accessibilityRole="header" style={styles.cardTitle}>Refeições</Text>
         {times.map((t, i) => {
           const label = meals === 1 ? 'Refeição' : `${i + 1}ª refeição`;
           return (
@@ -55,7 +55,9 @@ export function ReminderSettings({ value, meals, onChange, disabled = false }: R
       </View>
 
       <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.cardTitle}>Outros avisos</Text>
         <ToggleRow
+          icon="star"
           title="Fechar o dia"
           hint={`Às ${formatTime(STREAK_TIME)}, se faltar alguma tarefa`}
           value={value.streak}
@@ -64,6 +66,7 @@ export function ReminderSettings({ value, meals, onChange, disabled = false }: R
         />
         <View style={styles.divider} />
         <ToggleRow
+          icon="heart"
           title="Vacinas e remédios"
           hint="3 dias antes e no dia de vencer"
           value={value.health}
@@ -101,6 +104,7 @@ function ShiftButton({
 }
 
 interface ToggleRowProps {
+  icon?: IconName;
   title: string;
   hint: string;
   value: boolean;
@@ -108,7 +112,7 @@ interface ToggleRowProps {
   onValueChange: (v: boolean) => void;
 }
 
-export function ToggleRow({ title, hint, value, disabled, onValueChange }: ToggleRowProps) {
+export function ToggleRow({ icon, title, hint, value, disabled, onValueChange }: ToggleRowProps) {
   // The whole row toggles, not just the small switch.
   return (
     <Pressable
@@ -120,6 +124,7 @@ export function ToggleRow({ title, hint, value, disabled, onValueChange }: Toggl
         onValueChange(!value);
       }}
     >
+      {icon && <View style={styles.toggleIcon}><Icon name={icon} size={20} color={colors.primary} /></View>}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.toggleTitle}>{title}</Text>
         <Text style={styles.hint}>{hint}</Text>
@@ -132,8 +137,8 @@ export function ToggleRow({ title, hint, value, disabled, onValueChange }: Toggl
           onValueChange(v);
         }}
         accessibilityLabel={title}
-        trackColor={{ true: colors.primary, false: '#D9D4EC' }}
-        ios_backgroundColor="#D9D4EC"
+        trackColor={{ true: colors.primary, false: colors.border }}
+        ios_backgroundColor={colors.border}
         thumbColor="#FFFFFF"
       />
     </Pressable>
@@ -144,7 +149,7 @@ const styles = StyleSheet.create({
   wrap: { gap: 12 },
   dim: { opacity: 0.45 },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 10 },
-  cardTitle: { fontFamily: fonts.black, fontSize: 16, color: colors.ink },
+  cardTitle: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   rowLabel: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -158,6 +163,7 @@ const styles = StyleSheet.create({
   },
   time: { fontFamily: fonts.display, fontSize: 20, minWidth: 64, textAlign: 'center', color: colors.ink },
   toggleTitle: { fontFamily: fonts.black, fontSize: 15, color: colors.ink },
+  toggleIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   hint: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   divider: { height: 1, backgroundColor: colors.line },
 });

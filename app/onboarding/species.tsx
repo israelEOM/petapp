@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
 import { OnboardingHeader } from '@/components/OnboardingHeader';
 import { Screen } from '@/components/Screen';
@@ -34,7 +35,7 @@ export default function SpeciesStep() {
         <Text style={styles.title} accessibilityRole="header">
           Quem é o seu pet?
         </Text>
-        <Text style={styles.subtitle}>Tem mais de um? Você adiciona os outros depois.</Text>
+        <Text style={styles.subtitle}>Escolha o tipo do seu pet.</Text>
       </View>
 
       <View style={styles.options} accessibilityRole="radiogroup">
@@ -63,7 +64,7 @@ export default function SpeciesStep() {
                 <Text style={styles.optionLabel}>{o.label}</Text>
                 <Text style={styles.optionHint}>{o.hint}</Text>
               </View>
-              <View style={[styles.radio, on && styles.radioOn]}>{on && <View style={styles.radioDot} />}</View>
+              <View style={[styles.radio, on && styles.radioOn]}>{on && <Icon name="check" size={16} color="#FFFFFF" strokeWidth={3} />}</View>
             </Pressable>
           );
         })}
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radius.md + 2,
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: colors.border,
     padding: 14,
     minHeight: 84,
   },
@@ -112,7 +113,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioOn: { backgroundColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#FFFFFF' },
   comment: {
     flexDirection: 'row',
     alignItems: 'center',

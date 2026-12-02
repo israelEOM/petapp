@@ -141,7 +141,7 @@ export default function JoinScreen() {
           <Icon name="chevron-left" size={22} />
         </Pressable>
         <Text style={styles.title} accessibilityRole="header">
-          Tenho um convite
+          Entrar na família
         </Text>
       </View>
 
@@ -159,9 +159,10 @@ export default function JoinScreen() {
         <>
           <View style={styles.intro}>
             <Mascot size={96} mood="happy" action="celebrate" actionKey={1} />
-            <Text style={styles.lead}>Digite o código de 6 letras que a família te mandou, ou leia o QR code.</Text>
+            <Text style={styles.lead}>Use o código de 6 caracteres que a família enviou ou leia o QR code.</Text>
           </View>
 
+          <Text style={styles.fieldLabel}>Código do convite</Text>
           <TextInput
             value={code}
             onChangeText={(t) => {
@@ -169,7 +170,7 @@ export default function JoinScreen() {
               setCode(codeFromText(t) ?? normalizeCode(t));
             }}
             placeholder="ABC123"
-            placeholderTextColor="#A9A4C4"
+            placeholderTextColor={colors.muted}
             autoCapitalize="characters"
             autoCorrect={false}
             autoComplete="off"
@@ -199,7 +200,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
-  intro: { alignItems: 'center', gap: 12, paddingVertical: 8 },
+  intro: { alignItems: 'center', gap: 8, padding: 12, backgroundColor: colors.yellowSoft, borderRadius: radius.lg },
+  fieldLabel: { fontFamily: fonts.black, fontSize: 14, color: colors.ink, marginBottom: -10 },
   lead: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.muted, textAlign: 'center', maxWidth: 320 },
   input: {
     backgroundColor: colors.card,

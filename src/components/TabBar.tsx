@@ -7,7 +7,7 @@ import { dateKey } from '@/lib/dates';
 import { healthStatus } from '@/lib/health';
 import { haptic, nativeDriver } from '@/lib/platform';
 import { usePetStore } from '@/store/usePetStore';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, sceneColors } from '@/theme';
 
 const ICON: Record<string, IconName> = { index: 'home', health: 'heart', achievements: 'trophy' };
 
@@ -24,11 +24,13 @@ function useHealthAttention() {
   });
 }
 
-export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+export function TabBar({ state, descriptors, emitter, navigateToTab, insets, sceneNight }: BottomTabBarProps & { sceneNight: boolean }) {
   const [width, setWidth] = useState(0);
   const x = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
   const attention = useHealthAttention();
+  const today = state.routes[state.index]?.name === 'index';
+  const palette = today && sceneNight ? sceneColors.night : sceneColors.day;
 
   const count = state.routes.length;
   const tabWidth = width > 0 ? (width - PAD * 2) / count : 0;
@@ -47,12 +49,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
   return (
-    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom - 8, 12) }]}>
-      <View style={styles.bar} onLayout={onLayout} role="tablist">
+    <View style={[styles.wrap, today && styles.sceneWrap, { paddingBottom: Math.max(insets.bottom - 8, 12) }]}>
+      <View style={[styles.bar, today && { backgroundColor: palette.surface }]} onLayout={onLayout} role="tablist">
         {tabWidth > 0 && (
           <Animated.View
             pointerEvents="none"
-            style={[styles.indicator, { width: tabWidth, transform: [{ translateX: x }] }]}
+            style={[styles.indicator, { backgroundColor: palette.selected, width: tabWidth, transform: [{ translateX: x }] }]}
           />
         )}
         {state.routes.map((route, index) => {
@@ -76,6 +78,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
               icon={ICON[route.name] ?? 'paw'}
               focused={focused}
               dot={dot}
+              tint={focused ? palette.selectedInk : palette.muted}
               onPress={onPress}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
               position={`${index + 1} de ${count}`}
@@ -92,12 +95,13 @@ interface TabItemProps {
   icon: IconName;
   focused: boolean;
   dot: boolean;
+  tint: string;
   position: string;
   onPress: () => void;
   onLongPress: () => void;
 }
 
-function TabItem({ label, icon, focused, dot, position, onPress, onLongPress }: TabItemProps) {
+function TabItem({ label, icon, focused, dot, tint, position, onPress, onLongPress }: TabItemProps) {
   const pop = useRef(new Animated.Value(1)).current;
   const press = useRef(new Animated.Value(1)).current;
   const wasFocused = useRef(focused);
@@ -113,8 +117,6 @@ function TabItem({ label, icon, focused, dot, position, onPress, onLongPress }: 
 
   const pressTo = (toValue: number) =>
     Animated.spring(press, { toValue, useNativeDriver: nativeDriver, speed: 40, bounciness: 0 }).start();
-
-  const tint = focused ? colors.primary : colors.muted;
 
   return (
     <Pressable
@@ -149,6 +151,7 @@ function TabItem({ label, icon, focused, dot, position, onPress, onLongPress }: 
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: colors.bg, paddingHorizontal: 16, paddingTop: 8 },
+  sceneWrap: { backgroundColor: 'transparent', paddingTop: 2 },
   bar: {
     height: BAR_HEIGHT,
     flexDirection: 'row',

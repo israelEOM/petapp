@@ -158,7 +158,7 @@ export default function JoinScreen() {
       ) : (
         <>
           <View style={styles.intro}>
-            <Mascot size={96} mood="happy" />
+            <Mascot size={96} mood="happy" action="celebrate" actionKey={1} />
             <Text style={styles.lead}>Digite o código de 6 letras que a família te mandou, ou leia o QR code.</Text>
           </View>
 

@@ -1,0 +1,114 @@
+[
+  {
+    "name": "expr-happy",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Head and shoulders portrait, facing the viewer, happy open smile with pink tongue out. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "expr-laughing",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Head and shoulders portrait, facing the viewer, laughing with eyes squeezed shut in happy arcs, mouth wide open. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "expr-sleepy",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Head and shoulders portrait, facing the viewer, very sleepy, eyes closed, mouth small and relaxed, ears drooping slightly. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "expr-worried",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Head and shoulders portrait, facing the viewer, worried, eyebrows raised and tilted, small frown, ears slightly back. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "expr-brave",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Head and shoulders portrait, facing the viewer, being brave, eyes squeezed shut tightly, lips pressed together, chin up. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "expr-sad",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Head and shoulders portrait, facing the viewer, sad, ears drooping down, big shiny eyes looking down, small frown. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-eat",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body, crouched happily eating kibble from a purple dog bowl, head lowered into the bowl, tail up and wagging. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-drink",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body, lapping water from a purple water bowl, pink tongue out touching the water, little droplets splashing. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-walk",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body side view, trotting happily to the right on a walk, one front paw lifted mid-step, purple leash attached to the collar trailing up out of frame, tail up. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-play",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body, playful play-bow pose with front legs down and rear up, a yellow tennis ball in front of the paws, tail wagging, excited open smile. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-health",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body sitting, being brave at the vet, a small white bandage on one front leg, chin up, proud little smile. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-celebrate",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body, jumping happily in the air with all four paws off the ground, ears flying, big open smile, a few small yellow and purple stars around. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-wave",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body sitting, waving hello with one front paw raised high, winking, happy open smile. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "act-sleep",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body, curled up asleep on the floor with eyes closed, tail wrapped around the body, peaceful. Plain white background, soft grey ground shadow, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  }
+]

@@ -74,3 +74,12 @@ export interface Reminders {
   /** heads-up before and on health due dates */
   health: boolean;
 }
+
+/** Things Pipoca remembers about the pet ("O que o Pipoca sabe"). Editable by the family. */
+export type FactId = 'toy' | 'food' | 'allergies' | 'vet' | 'fears' | 'loves';
+
+export interface PetFact {
+  value: string;
+  /** ISO timestamp of the last edit; the newest edit wins when syncing */
+  updatedAt: string;
+}

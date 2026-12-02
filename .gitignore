@@ -8,3 +8,6 @@ android/
 .DS_Store
 .env*.local
 .claude/settings.local.json
+
+# Higgsfield raw generations (art/pipoca/parts is kept)
+art/pipoca/raw/

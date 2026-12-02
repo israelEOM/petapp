@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Mascot } from '@/components/Mascot';
+import { reactMascot } from '@/lib/mascot';
 import { OnboardingHeader } from '@/components/OnboardingHeader';
 import { Screen } from '@/components/Screen';
 import { haptic } from '@/lib/platform';
@@ -22,6 +24,7 @@ export default function RoutineStep() {
     if (meals < MIN_MEALS || meals > MAX_MEALS) return;
     haptic.light();
     draft.update({ meals });
+    reactMascot(meals > draft.meals ? 'eat' : 'perk', { bubble: meals > draft.meals ? 'Mais uma? Oba!' : undefined });
   };
 
   const next = () => router.push('/onboarding/health');
@@ -30,11 +33,14 @@ export default function RoutineStep() {
     <Screen scroll>
       <OnboardingHeader step={3} />
 
-      <View style={styles.heading}>
-        <Text style={styles.title} accessibilityRole="header">
-          Como é a rotina {de({ sex: draft.sex })} {name}?
-        </Text>
-        <Text style={styles.subtitle}>Isso vira as metas diárias e os pontos.</Text>
+      <View style={styles.headRow}>
+        <View style={[styles.heading, { flex: 1 }]}>
+          <Text style={styles.title} accessibilityRole="header">
+            Como é a rotina {de({ sex: draft.sex })} {name}?
+          </Text>
+          <Text style={styles.subtitle}>Isso vira as metas diárias e os pontos.</Text>
+        </View>
+        <Mascot size={72} follow shadow={false} />
       </View>
 
       <View style={styles.card}>
@@ -67,6 +73,7 @@ export default function RoutineStep() {
                 onPress={() => {
                   haptic.light();
                   draft.update({ walkMinutes: min });
+                  reactMascot('walk');
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
@@ -103,6 +110,7 @@ function StepButton({ icon, label, disabled, onPress }: { icon: 'plus' | 'minus'
 
 const styles = StyleSheet.create({
   heading: { gap: 6 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   subtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.muted },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 14 },

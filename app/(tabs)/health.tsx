@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { Mascot } from '@/components/Mascot';
 import { Screen } from '@/components/Screen';
 import { dateKey } from '@/lib/dates';
 import { XP } from '@/lib/gamification';
 import { dueLabel, formatDue, healthIcon, intervalLabel, lastDoseLabel, sortByDue, statusLabel, type HealthStatus, type HealthStatusKind } from '@/lib/health';
 import { de } from '@/lib/pet';
+import { reactMascot } from '@/lib/mascot';
 import { haptic } from '@/lib/platform';
 import { useAccess } from '@/lib/useAccess';
 import { usePetStore } from '@/store/usePetStore';
@@ -52,6 +54,7 @@ export default function Health() {
     haptic.success();
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     markHealthDone(id);
+    reactMascot('health', { bubble: `Que coragem! +${XP.health} XP` });
     setJustDone(id);
     setOpen(null);
   };
@@ -73,7 +76,10 @@ export default function Health() {
 
       {top && (
         <View style={styles.hero}>
-          <Text style={styles.kicker}>PRÓXIMO CUIDADO</Text>
+          <View style={styles.heroTop}>
+            <Text style={styles.kicker}>PRÓXIMO CUIDADO</Text>
+            <Mascot size={72} follow shadow={false} mood={top.status.kind === 'overdue' ? 'worried' : 'neutral'} />
+          </View>
           <View style={styles.heroRow}>
             <View style={styles.heroIcon}>
               <Icon name={healthIcon(top.item.id)} size={28} />
@@ -170,6 +176,7 @@ const styles = StyleSheet.create({
   subtitle: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   hero: { backgroundColor: colors.ink, borderRadius: radius.lg - 2, padding: 20, gap: 14 },
   kicker: { fontFamily: fonts.black, fontSize: 12, letterSpacing: 1, color: colors.yellow },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -12, marginBottom: -14 },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroIcon: {
     width: 52,

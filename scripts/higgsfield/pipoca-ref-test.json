@@ -1,0 +1,34 @@
+[
+  {
+    "name": "test-qwen-eat",
+    "model": "qwen",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image, same fur, face, eyes, purple collar and paw tag, same cartoon illustration style. Now lying down and happily eating kibble from a purple dog bowl in front of him, head lowered into the bowl, tail up. Full body, plain white background, soft grey ground shadow, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 1
+  },
+  {
+    "name": "test-grok-eat",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image, same fur, face, eyes, purple collar and paw tag, same cartoon illustration style. Now lying down and happily eating kibble from a purple dog bowl in front of him, head lowered into the bowl, tail up. Full body, plain white background, soft grey ground shadow, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 1
+  },
+  {
+    "name": "test-qwen-turn",
+    "model": "qwen",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Character turnaround sheet of the exact same golden puppy from the reference image, same fur, face, purple collar and paw tag, same illustration style: four full-body views in one row, front, three-quarter, side profile and back, all standing on four legs like a real dog. Plain white background, evenly spaced, no text.",
+    "aspect_ratio": "16:9",
+    "batch_size": 1
+  },
+  {
+    "name": "test-grok-turn",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Character turnaround sheet of the exact same golden puppy from the reference image, same fur, face, purple collar and paw tag, same illustration style: four full-body views in one row, front, three-quarter, side profile and back, all standing on four legs like a real dog. Plain white background, evenly spaced, no text.",
+    "aspect_ratio": "16:9",
+    "batch_size": 1
+  }
+]

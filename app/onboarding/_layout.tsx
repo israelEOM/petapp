@@ -12,6 +12,7 @@ export default function OnboardingLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ contentStyle: { backgroundColor: colors.primary } }} />
+      <Stack.Screen name="paywall" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: colors.primary } }} />
       <Stack.Screen name="done" options={{ animation: 'fade', gestureEnabled: false }} />
     </Stack>
   );

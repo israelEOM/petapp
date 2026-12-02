@@ -29,7 +29,7 @@ export default function Done() {
 
   return (
     <Screen scroll contentStyle={styles.content}>
-      <Mascot size={150} mood="happy" />
+      <Mascot size={150} mood="happy" action="celebrate" actionKey={1} />
 
       <View style={styles.copy}>
         <Text style={styles.title} accessibilityRole="header">

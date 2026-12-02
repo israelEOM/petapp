@@ -1,0 +1,26 @@
+[
+  {
+    "name": "body-worried",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body sitting upright facing the viewer, same pose as the reference, front paws together, tail beside the body, worried, eyebrows raised and tilted, small closed-mouth frown, ears slightly back. Plain white background, soft grey ground shadow, centered, whole body visible, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "body-sad",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body sitting upright facing the viewer, same pose as the reference, front paws together, tail beside the body, sad, droopy eyes looking down, small frown, ears drooping low. Plain white background, soft grey ground shadow, centered, whole body visible, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "body-sleepy",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "The exact same golden puppy character from the reference image: same fluffy light-golden fur, cream chest, face, big glossy brown eyes, black nose, floppy ears, purple collar with round purple paw-print tag, same soft cartoon illustration style and brown line art. Full body sitting upright facing the viewer, same pose as the reference, front paws together, tail beside the body, sleepy, eyes half closed, small yawn, head slightly tilted. Plain white background, soft grey ground shadow, centered, whole body visible, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  }
+]

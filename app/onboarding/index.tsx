@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -18,9 +18,13 @@ export default function Welcome() {
   const switchToCloudPet = useSession((s) => s.switchToCloudPet);
 
   // Signing in on a new phone brings the account's pet down; then there's nothing to set up.
-  useEffect(() => {
-    if (onboarded) router.replace('/(tabs)');
-  }, [onboarded]);
+  // Only while this screen is in front: it stays mounted under the onboarding steps, and finishing
+  // them must still show the paywall and "Tudo pronto!".
+  useFocusEffect(
+    useCallback(() => {
+      if (onboarded) router.replace('/(tabs)');
+    }, [onboarded]),
+  );
 
   const accountNote =
     link.status === 'working'

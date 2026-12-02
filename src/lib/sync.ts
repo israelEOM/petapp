@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { type Member, type Role, useFamily } from '@/store/useFamily';
 import type { CloudPet } from '@/store/usePetStore';
 import { usePetStore } from '@/store/usePetStore';
-import type { HealthItem, Pet, TaskId } from '@/store/types';
+import type { FactId, HealthItem, Pet, PetFact, TaskId } from '@/store/types';
 import { type ActivityRow, fromRow, toRow } from './activities';
 import type { Assignment } from './schedule';
 import { supabase } from './supabase';
@@ -75,6 +75,35 @@ async function push(petId: string) {
   }
 }
 
+/** Facts edited here go up with the edit time; the newest edit wins on every phone. */
+async function pushFacts(petId: string) {
+  if (!supabase) return;
+  const { facts, factsOutbox } = usePetStore.getState();
+  if (!factsOutbox.length) return;
+  const sent: Partial<Record<FactId, string>> = {};
+  const rows = factsOutbox.flatMap((id) => {
+    const f = facts[id];
+    if (!f) return [];
+    sent[id] = f.updatedAt;
+    return [{ pet_id: petId, fact_id: id, value: f.value, edited_at: f.updatedAt }];
+  });
+  const { error } = await supabase.from('pet_facts').upsert(rows, { onConflict: 'pet_id,fact_id' });
+  if (error && error.code !== '42501') throw error;
+  usePetStore.getState().markFactsPushed(sent);
+}
+
+async function fetchFacts(petId: string): Promise<Partial<Record<FactId, PetFact>>> {
+  if (!supabase) return {};
+  const { data, error } = await supabase.from('pet_facts').select('fact_id, value, edited_at').eq('pet_id', petId);
+  if (error) throw error;
+  return Object.fromEntries(
+    ((data ?? []) as { fact_id: FactId; value: string; edited_at: string }[]).map((r) => [
+      r.fact_id,
+      { value: r.value, updatedAt: new Date(r.edited_at).toISOString() },
+    ]),
+  );
+}
+
 /** Activities changed after `since` (all when null), oldest first, page by page. */
 async function fetchActivities(petId: string, since: string | null, onPage: (rows: ActivityRow[]) => void) {
   if (!supabase) return;
@@ -143,6 +172,7 @@ async function pull(petId: string) {
     usePetStore.getState().applyRemote({ activities: rows.map(fromRow), cursor: rows[rows.length - 1].updated_at }),
   );
   usePetStore.getState().applyRemote(await fetchHealthAndBadges(petId));
+  usePetStore.getState().applyRemote({ facts: await fetchFacts(petId) });
 }
 
 async function run() {
@@ -161,6 +191,7 @@ async function run() {
       return;
     }
     await push(t.petId);
+    await pushFacts(t.petId);
     await pull(t.petId);
     backoff = 0;
   } catch {
@@ -201,6 +232,7 @@ function subscribe(petId: string) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'badges', filter }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pet_members', filter }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'schedule', filter }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'pet_facts', filter }, onChange)
     .subscribe();
 }
 
@@ -236,6 +268,7 @@ export function startSyncTriggers() {
   started = true;
   usePetStore.subscribe((s, prev) => {
     if (s.outbox !== prev.outbox && Object.keys(s.outbox).length) schedule(500);
+    if (s.factsOutbox !== prev.factsOutbox && s.factsOutbox.length) schedule(500);
   });
   AppState.addEventListener('change', (state) => {
     if (state === 'active') schedule(0);

@@ -9,7 +9,8 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { dateKey, formatShort } from '@/lib/dates';
 import { XP, completedTasks, countRun, emptyLog, isComplete } from '@/lib/gamification';
-import { dueLabel, healthIcon, sortByDue } from '@/lib/health';
+import { dueLabel, healthIcon, healthStatus, sortByDue } from '@/lib/health';
+import { TASK_ACTION, type MascotAction, useMascot } from '@/lib/mascot';
 import { de, petSubtitle } from '@/lib/pet';
 import { confirmAction, haptic, nativeDriver } from '@/lib/platform';
 import { useAccess } from '@/lib/useAccess';
@@ -35,8 +36,6 @@ const REACTIONS: Record<TaskId, string> = {
   play: 'De novo! De novo!',
 };
 
-const REACTION_MS = 2600;
-
 function isTaskDone(id: TaskId, log: DayLog, meals: number) {
   return id === 'food' ? log.food >= meals : log[id];
 }
@@ -56,11 +55,9 @@ export default function Today() {
   const myId = useSession((s) => s.session?.user.id ?? null);
   const access = useAccess();
 
-  const [reaction, setReaction] = useState<{ text: string; happy: boolean } | null>(null);
-  const [pulse, setPulse] = useState(0);
+  const bubble = useMascot((s) => s.bubble);
+  const reactMascot = useMascot((s) => s.react);
   const [bursts, setBursts] = useState<Record<TaskId, number>>({ food: 0, water: 0, walk: 0, play: 0 });
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   if (!pet) return null;
 
@@ -78,17 +75,13 @@ export default function Today() {
   const defaultBubble =
     count === 0 ? `Oi! Bora cuidar ${de(pet)} ${pet.name} hoje?` : allDone ? 'Dia perfeito! Até amanhã.' : 'Tá ficando bom, continua!';
 
-  const react = (text: string, happy: boolean) => {
-    setReaction({ text, happy });
-    setPulse((p) => p + 1);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setReaction(null), REACTION_MS);
-  };
+  const react = (action: MascotAction, text: string) => reactMascot(action, { bubble: text });
+  const anyOverdue = health.some((h) => healthStatus(h, today).kind === 'overdue');
 
   const onTap = (id: TaskId, confirmedFeed = false) => {
     if (readOnly) {
       haptic.light();
-      react(access.me?.role === 'viewer' ? 'Você só acompanha. Quem registra é a família.' : 'Seu período de pet sitter terminou.', false);
+      react('perk', access.me?.role === 'viewer' ? 'Você só acompanha. Quem registra é a família.' : 'Seu período de pet sitter terminou.');
       return;
     }
     // Someone else fed the pet a moment ago: ask before logging another meal.
@@ -97,6 +90,7 @@ export default function Today() {
       const other = current.food < meals ? recentMealByOther(usePetStore.getState().activities, myId) : undefined;
       if (other) {
         haptic.warning();
+        reactMascot('perk', { mood: 'worried', bubble: 'Opa, já comi agora há pouco!' });
         confirmAction(
           `${whoName(other, members, myId)} já deu comida às ${timeOf(other.createdAt)}`,
           `Registrar outra refeição ${de(pet)} ${pet.name}?`,
@@ -113,20 +107,21 @@ export default function Today() {
     const progressed = id === 'food' ? after.food > before.food : after[id] && !before[id];
     if (!progressed) {
       haptic.light();
-      react('Ops, desfeito. Sem problema!', false);
+      react('oops', 'Ops, desfeito. Sem problema!');
       return;
     }
 
     setBursts((b) => ({ ...b, [id]: b[id] + 1 }));
     if (isComplete(after, meals) && !isComplete(before, meals)) {
       haptic.success();
-      react(`Dia perfeito! +${XP.dayBonus} XP`, true);
+      react('celebrate', `Dia perfeito! +${XP.dayBonus} XP`);
     } else if (id === 'food' && after.food < meals) {
       haptic.tap();
-      react(`Nham! ${after.food} de ${meals} refeições.`, true);
+      react('eat', `Nham! ${after.food} de ${meals} refeições.`);
     } else {
       haptic.tap();
-      react(REACTIONS[id], true);
+      const toy = usePetStore.getState().facts.toy?.value;
+      react(TASK_ACTION[id], id === 'play' && toy ? `${toy[0].toUpperCase()}${toy.slice(1)}! De novo!` : REACTIONS[id]);
     }
   };
 
@@ -186,9 +181,11 @@ export default function Today() {
 
       <View style={styles.mascotCard}>
         <View style={styles.bubble} accessibilityLiveRegion="polite">
-          <Text style={styles.bubbleText}>{reaction?.text ?? defaultBubble}</Text>
+          <Text style={styles.bubbleText}>{bubble ?? defaultBubble}</Text>
         </View>
-        <Mascot size={150} mood={allDone || reaction?.happy ? 'happy' : 'neutral'} pulse={pulse} />
+        <Pressable onPress={() => router.push('/pipoca')} accessibilityRole="button" accessibilityLabel="Ver o que o Pipoca sabe" hitSlop={4}>
+          <Mascot size={150} follow night mood={allDone ? 'happy' : anyOverdue ? 'worried' : 'neutral'} />
+        </Pressable>
         <View style={styles.bond}>
           <View style={styles.bondRow}>
             <Text style={styles.bondLabel}>Vínculo de hoje</Text>

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "pipoca2-a",
+    "prompt": "Detailed cartoon illustration of a cheerful golden retriever puppy mascot sitting upright facing the viewer, full body. Fluffy feathered light-golden fur drawn with soft wispy strokes on the ears, cheeks, chest and legs, soft gradient shading, warm dark-brown line art. Big round glossy brown eyes with white highlights and small eyebrows, large black shiny nose, wide open happy smile with a long pink tongue, floppy feathered ears. Cream fluffy chest, front paws together with cream toes, plump hind legs, feathered tail curling up on the side. Purple collar with a round purple tag showing a white paw print. Soft grey oval shadow under the paws, plain white background, no border, no sticker outline, no text.",
+    "aspect_ratio": "2:3",
+    "batch_size": 4
+  },
+  {
+    "name": "pipoca2-b",
+    "prompt": "Cute children's book style cartoon of a happy golden puppy sitting, full body, front view. Rich light-golden fur with fluffy tufts on the head, cheeks and chest, soft painted shading, clean brown outlines. Large friendly brown eyes with sparkles, raised little eyebrows, big black nose, broad open-mouth grin with pink tongue out. Long soft floppy ears, cream muzzle and chest fluff, chunky round paws with cream toes, fluffy golden tail raised beside the body. Wearing a purple collar with a round purple paw-print tag. Light grey ground shadow, pure white background, centered, no frame, no sticker border, no text.",
+    "aspect_ratio": "2:3",
+    "batch_size": 4
+  }
+]

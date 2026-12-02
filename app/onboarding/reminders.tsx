@@ -4,13 +4,15 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
+import { NotificationPreview } from '@/components/NotificationPreview';
 import { OnboardingHeader } from '@/components/OnboardingHeader';
 import { ReminderSettings } from '@/components/ReminderSettings';
 import { Screen } from '@/components/Screen';
 import { requestPermission } from '@/lib/notifications';
 import { applyAnswer } from '@/lib/health';
-import { defaultHealth } from '@/lib/pet';
+import { de, defaultHealth } from '@/lib/pet';
 import { haptic } from '@/lib/platform';
+import { paywallEnabled } from '@/lib/paywall';
 import { defaultReminders } from '@/lib/reminders';
 import type { Reminders } from '@/store/types';
 import { useOnboardingDraft } from '@/store/useOnboardingDraft';
@@ -39,7 +41,7 @@ export default function RemindersStep() {
       defaultHealth(draft.species).map((item) => applyAnswer(item, draft.health[item.id])),
     );
     haptic.success();
-    router.replace('/onboarding/done');
+    router.replace(paywallEnabled ? '/onboarding/paywall' : '/onboarding/done');
   };
 
   const enable = async () => {
@@ -53,24 +55,29 @@ export default function RemindersStep() {
 
   return (
     <Screen scroll>
-      <OnboardingHeader step={5} />
+      <OnboardingHeader step={6} />
 
       <View style={styles.heading}>
-        <Mascot size={96} mood="happy" />
+        <Mascot size={96} mood="happy" wave />
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={styles.title} accessibilityRole="header">
-            Quer que eu te lembre?
+            Posso te mandar mensagens?
           </Text>
           <Text style={styles.subtitle}>Eu aviso na hora da comida e antes das vacinas. Dá para mudar depois.</Text>
         </View>
       </View>
+
+      <NotificationPreview
+        title="Pipoca"
+        body={`Tô com fome! Já é hora da comida ${de({ sex: draft.sex })} ${name || 'seu pet'}.`}
+      />
 
       <ReminderSettings value={reminders} meals={draft.meals} onChange={(patch) => setReminders((r) => ({ ...r, ...patch }))} />
 
       <View style={{ flex: 1 }} />
 
       <View style={styles.actions}>
-        <Button label="Ativar lembretes" onPress={enable} disabled={busy} />
+        <Button label="Receber mensagens do Pipoca" onPress={enable} disabled={busy} />
         <Button label="Agora não" variant="ghost" onPress={() => finish(false)} />
       </View>
     </Screen>

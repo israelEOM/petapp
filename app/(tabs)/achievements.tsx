@@ -7,6 +7,10 @@ import { Icon } from '@/components/Icon';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { addDays, dateKey } from '@/lib/dates';
+import { reactMascot } from '@/lib/mascot';
+import { Mascot } from '@/components/Mascot';
+import { ReadingCard } from '@/components/ReadingCard';
+import { READING_UNLOCK_LEVEL, readingFor } from '@/lib/reading';
 import { BADGES, bestStreak, countRun, isComplete, levelInfo } from '@/lib/gamification';
 import { signOut } from '@/lib/auth';
 import { de } from '@/lib/pet';
@@ -27,6 +31,8 @@ export default function Achievements() {
   const xp = usePetStore((s) => s.xp);
   const logs = usePetStore((s) => s.logs);
   const meals = usePetStore((s) => s.routine.meals);
+  const walkMinutes = usePetStore((s) => s.routine.walkMinutes);
+  const pet = usePetStore((s) => s.pet);
   const unlocked = usePetStore((s) => s.badges);
   const resetAll = usePetStore((s) => s.resetAll);
   const resetDraft = useOnboardingDraft((s) => s.reset);
@@ -55,10 +61,13 @@ export default function Achievements() {
           <View style={{ flex: 1 }}>
             <Text style={styles.levelKicker}>Nível {level.level}</Text>
             <Text style={styles.levelName}>{level.name}</Text>
+            <Text style={styles.levelXp}>
+              {fmt(level.into)} / {fmt(level.needed)} XP
+            </Text>
           </View>
-          <Text style={styles.levelXp}>
-            {fmt(level.into)} / {fmt(level.needed)} XP
-          </Text>
+          <Pressable onPress={() => reactMascot('hop')} accessibilityRole="button" accessibilityLabel="Pipoca" hitSlop={4}>
+            <Mascot size={84} follow mood="happy" shadow={false} />
+          </Pressable>
         </View>
         <ProgressBar
           progress={level.into / level.needed}
@@ -68,6 +77,15 @@ export default function Achievements() {
         />
         <Text style={styles.levelTotal}>{fmt(xp)} XP no total</Text>
       </View>
+
+      {pet && (
+        <ReadingCard
+          reading={readingFor({ ...pet, meals, walkMinutes })}
+          petName={`${de(pet)} ${pet.name}`}
+          unlocked={level.level >= READING_UNLOCK_LEVEL}
+          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL}`}
+        />
+      )}
 
       <View style={styles.card}>
         <View style={styles.streakHead}>

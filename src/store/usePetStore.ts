@@ -8,13 +8,14 @@ import { dateKey } from '@/lib/dates';
 import { BADGES, badgeContext } from '@/lib/gamification';
 import { legacyUuid, newId } from '@/lib/ids';
 import { defaultReminders, fitMealTimes } from '@/lib/reminders';
-import type { Activity, DayLog, HealthItem, Pet, Reminders, Routine, TaskId } from './types';
+import type { Activity, DayLog, FactId, HealthItem, Pet, PetFact, Reminders, Routine, TaskId } from './types';
 
 /** What the server sent in one pull (or a Realtime event). */
 export interface RemoteData {
   activities?: Activity[];
   health?: HealthItem[];
   badges?: string[];
+  facts?: Partial<Record<FactId, PetFact>>;
   /** newest `updated_at` seen, for the next incremental pull */
   cursor?: string | null;
 }
@@ -54,11 +55,19 @@ interface PetState {
   outbox: Record<string, number>;
   /** newest server `updated_at` already pulled */
   syncCursor: string | null;
+  /** what Pipoca remembers about the pet */
+  facts: Partial<Record<FactId, PetFact>>;
+  /** facts edited on this phone and not yet on the server */
+  factsOutbox: FactId[];
 
   completeOnboarding: (pet: Pet, routine: Routine, reminders: Reminders, health: HealthItem[]) => void;
   setReminders: (patch: Partial<Reminders>) => void;
   tapTask: (task: TaskId) => void;
   markHealthDone: (id: string) => void;
+  /** empty value forgets the fact */
+  setFact: (id: FactId, value: string) => void;
+  /** after a push: drops facts that weren't edited again while the push was in flight */
+  markFactsPushed: (sent: Partial<Record<FactId, string>>) => void;
   dismissBadge: () => void;
   setCloudPetId: (id: string | null) => void;
   setLinked: (userId: string | null) => void;
@@ -84,6 +93,8 @@ const initial = {
   linkedUserId: null as string | null,
   outbox: {} as Record<string, number>,
   syncCursor: null as string | null,
+  facts: {} as Partial<Record<FactId, PetFact>>,
+  factsOutbox: [] as FactId[],
 };
 
 function unlockNew(badges: string[], logs: Record<string, DayLog>, health: HealthItem[], meals: number) {
@@ -176,6 +187,17 @@ export const usePetStore = create<PetState>()(
           };
         }),
 
+      setFact: (id, value) =>
+        set((s) => ({
+          facts: { ...s.facts, [id]: { value: value.trim(), updatedAt: new Date().toISOString() } },
+          factsOutbox: s.factsOutbox.includes(id) ? s.factsOutbox : [...s.factsOutbox, id],
+        })),
+
+      markFactsPushed: (sent) =>
+        set((s) => ({
+          factsOutbox: s.factsOutbox.filter((id) => sent[id] === undefined || s.facts[id]?.updatedAt !== sent[id]),
+        })),
+
       dismissBadge: () => set({ pendingBadge: null }),
 
       setCloudPetId: (cloudPetId) => set({ cloudPetId }),
@@ -201,6 +223,17 @@ export const usePetStore = create<PetState>()(
             const extra = data.badges.filter((b) => !s.badges.includes(b));
             if (extra.length) patch.badges = [...s.badges, ...extra];
           }
+          if (data.facts) {
+            const facts = { ...s.facts };
+            let changed = false;
+            for (const [id, f] of Object.entries(data.facts) as [FactId, PetFact][]) {
+              const cur = facts[id];
+              if (s.factsOutbox.includes(id) || (cur && cur.updatedAt >= f.updatedAt)) continue;
+              facts[id] = f;
+              changed = true;
+            }
+            if (changed) patch.facts = facts;
+          }
           if (data.cursor && (!s.syncCursor || data.cursor > s.syncCursor)) patch.syncCursor = data.cursor;
           return patch;
         }),
@@ -222,6 +255,9 @@ export const usePetStore = create<PetState>()(
             linkedUserId: c.userId,
             outbox: {},
             syncCursor: c.cursor,
+            // the next pull brings this pet's facts
+            facts: {},
+            factsOutbox: [],
           };
         }),
 
@@ -229,7 +265,7 @@ export const usePetStore = create<PetState>()(
     }),
     {
       name: 'petapp-store',
-      version: 3,
+      version: 4,
       migrate: async (persisted, version) => {
         const state = persisted as Partial<PetState> & { logs?: Record<string, DayLog>; xp?: number };
         // v1 had no reminders: start them off, matching the saved meal count.
@@ -246,6 +282,11 @@ export const usePetStore = create<PetState>()(
           state.linkedUserId = null;
           delete state.logs;
           delete state.xp;
+        }
+        // v4 adds what Pipoca remembers about the pet.
+        if (version < 4) {
+          state.facts = {};
+          state.factsOutbox = [];
         }
         return state as PetState;
       },
@@ -270,6 +311,8 @@ export const usePetStore = create<PetState>()(
         linkedUserId: s.linkedUserId,
         outbox: s.outbox,
         syncCursor: s.syncCursor,
+        facts: s.facts,
+        factsOutbox: s.factsOutbox,
       }),
     },
   ),

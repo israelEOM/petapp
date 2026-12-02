@@ -67,7 +67,7 @@ export default function SignIn() {
         </Pressable>
       </View>
 
-      <Mascot size={128} mood="happy" />
+      <Mascot size={128} mood="happy" action="wave" actionKey={1} />
 
       <View style={styles.copy}>
         <Text style={styles.title} accessibilityRole="header">

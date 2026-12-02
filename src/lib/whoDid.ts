@@ -67,3 +67,23 @@ export function recentMealByOther(
   }
   return best;
 }
+
+/** Only family activities this fresh make Pipoca react (older ones are history arriving). */
+const FRESH_MS = 10 * 60 * 1000;
+
+/** New live activities logged by someone else in the last few minutes. */
+export function freshFromOthers(
+  before: Record<string, Activity>,
+  after: Record<string, Activity>,
+  myId: string | null,
+  now: number = Date.now(),
+): Activity[] {
+  return Object.values(after).filter(
+    (a) =>
+      !before[a.id] &&
+      isLive(a) &&
+      !!a.userId &&
+      a.userId !== myId &&
+      now - Date.parse(a.createdAt) < FRESH_MS,
+  );
+}

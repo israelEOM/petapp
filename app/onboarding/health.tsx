@@ -3,6 +3,8 @@ import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Mascot } from '@/components/Mascot';
+import { reactMascot } from '@/lib/mascot';
 import { OnboardingHeader } from '@/components/OnboardingHeader';
 import { Screen } from '@/components/Screen';
 import { addMonths, dateKey, formatMonth, monthOf } from '@/lib/dates';
@@ -45,17 +47,23 @@ export default function HealthStep() {
     haptic.light();
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setAnswer(id, { kind });
+    if (kind === 'late') reactMascot('perk', { mood: 'worried' });
+    else if (kind === 'ok') reactMascot('health');
+    else reactMascot('hop');
   };
 
   return (
     <Screen scroll>
       <OnboardingHeader step={4} />
 
-      <View style={styles.heading}>
-        <Text style={styles.title} accessibilityRole="header">
-          E a saúde {de({ sex: draft.sex })} {name}?
-        </Text>
-        <Text style={styles.subtitle}>Marque o que você sabe. O resto dá para registrar depois, na aba Saúde.</Text>
+      <View style={styles.headRow}>
+        <View style={[styles.heading, { flex: 1 }]}>
+          <Text style={styles.title} accessibilityRole="header">
+            E a saúde {de({ sex: draft.sex })} {name}?
+          </Text>
+          <Text style={styles.subtitle}>Marque o que você sabe. O resto dá para registrar depois, na aba Saúde.</Text>
+        </View>
+        <Mascot size={72} follow shadow={false} />
       </View>
 
       {items.map((item) => (
@@ -74,7 +82,7 @@ export default function HealthStep() {
 
       <View style={{ flex: 1 }} />
 
-      <Button label="Continuar" onPress={() => router.push('/onboarding/reminders')} />
+      <Button label="Continuar" onPress={() => router.push('/onboarding/reading')} />
     </Screen>
   );
 }
@@ -171,6 +179,7 @@ function MonthButton({
 
 const styles = StyleSheet.create({
   heading: { gap: 6 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   subtitle: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 12 },

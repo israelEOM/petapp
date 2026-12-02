@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Mascot } from '@/components/Mascot';
+import { reactMascot } from '@/lib/mascot';
 import { OnboardingHeader } from '@/components/OnboardingHeader';
 import { Screen } from '@/components/Screen';
 import { haptic } from '@/lib/platform';
@@ -55,14 +57,21 @@ export default function ProfileStep() {
     <Screen scroll>
       <OnboardingHeader step={2} />
 
-      <Text style={styles.title} accessibilityRole="header">
-        Conta mais sobre {pronoun}
-      </Text>
+      <View style={styles.headRow}>
+        <Text style={[styles.title, { flex: 1 }]} accessibilityRole="header">
+          Conta mais sobre {pronoun}
+        </Text>
+        <Mascot size={64} follow shadow={false} />
+      </View>
 
       <Field
         label="Nome"
         value={draft.name}
-        onChangeText={(name) => draft.update({ name })}
+        onChangeText={(name) => {
+          if (!draft.name.trim() && name.trim()) reactMascot('perk');
+          draft.update({ name });
+        }}
+        onEndEditing={() => draft.name.trim() && reactMascot('hop', { bubble: `Oi, ${draft.name.trim()}!` })}
         placeholder="Ex.: Thor"
         autoCapitalize="words"
         autoCorrect={false}
@@ -162,6 +171,7 @@ function Field({ label, error, ...input }: TextInputProps & { label: string; err
 
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pair: { flexDirection: 'row', gap: 12 },
   field: { gap: 6 },
   label: { fontFamily: fonts.black, fontSize: 13, color: colors.ink },

@@ -28,12 +28,14 @@ export function AchievementModal() {
 
   // Keep the last badge while the modal fades out.
   const [badge, setBadge] = useState<Badge | null>(null);
+  const [cheer, setCheer] = useState(0);
   const pop = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const next = BADGES.find((b) => b.id === pendingBadge);
     if (!next) return;
     setBadge(next);
+    setCheer((c) => c + 1);
     haptic.success();
     pop.setValue(0);
     Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: nativeDriver }).start();
@@ -48,7 +50,7 @@ export function AchievementModal() {
         <Text style={styles.kicker}>CONQUISTA DESBLOQUEADA</Text>
 
         <Animated.View style={[styles.medal, { opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
-          <Mascot size={160} mood="happy" shadow={false} />
+          <Mascot size={160} mood="happy" shadow={false} action="celebrate" actionKey={cheer} />
           {badge && (
             <View style={styles.pill}>
               <Icon name={badge.icon} size={18} color={colors.ink} strokeWidth={2.4} />

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "pipoca-sitting",
+    "prompt": "Original cartoon mascot character for a pet-care mobile app: a cute golden puppy named Pipoca, full body, sitting and facing the viewer, big friendly open-mouth smile with a pink tongue, large dark-brown eyes with white highlights, floppy ears, fluffy cream chest and muzzle, warm golden fur with simple two-tone cel shading, thick warm dark-brown outlines, wagging fluffy tail, a purple collar with a round purple tag showing a small white paw print. Clean vector sticker style, flat colors, soft ground shadow, plain white background, centered, no text.",
+    "aspect_ratio": "1:1",
+    "batch_size": 4
+  },
+  {
+    "name": "pipoca-sheet",
+    "prompt": "Character turnaround model sheet of an original cartoon golden puppy mascot named Pipoca: front view, three-quarter view, side view and back view in one row, same character in every view, full body standing on four legs, floppy ears, cream chest and muzzle, warm golden fur with two-tone cel shading, thick warm dark-brown outlines, purple collar with a round purple tag with a white paw print. Clean vector style, flat colors, plain white background, evenly spaced, no text.",
+    "aspect_ratio": "16:9",
+    "batch_size": 4
+  },
+  {
+    "name": "pipoca-expressions",
+    "prompt": "Expression sheet of an original cartoon golden puppy mascot named Pipoca, six head-and-shoulders portraits in a 3 by 2 grid of the same character: happy with open smile, very happy laughing with closed eyes, sleepy with closed eyes, worried with raised brows, brave with squeezed eyes, sad with drooping ears. Floppy ears, cream muzzle, warm golden fur with two-tone cel shading, thick warm dark-brown outlines, purple collar. Clean vector sticker style, flat colors, plain white background, no text.",
+    "aspect_ratio": "3:2",
+    "batch_size": 4
+  }
+]

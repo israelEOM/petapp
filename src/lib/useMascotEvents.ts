@@ -29,7 +29,8 @@ export function useMascotEvents() {
         const a = fresh.sort((x, y) => y.createdAt.localeCompare(x.createdAt))[0];
         const who = whoName(a, useFamily.getState().members, myId);
         const text = `${describe(a, who, s.health)} às ${timeOf(a.createdAt)}`;
-        reactMascot(a.kind === 'health' ? 'health' : TASK_ACTION[a.kind], { bubble: text });
+        const action = a.kind === 'health' ? 'health' : a.kind === 'shield' ? 'celebrate' : TASK_ACTION[a.kind];
+        reactMascot(action, { bubble: text });
       }),
     [],
   );

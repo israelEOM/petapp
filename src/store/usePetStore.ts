@@ -5,9 +5,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { activitiesFromLegacy, deriveLogs, deriveXp, mergeActivities, tapChanges } from '@/lib/activities';
 import { dateKey } from '@/lib/dates';
-import { BADGES, badgeContext } from '@/lib/gamification';
+import { BADGES, badgeContext, countRun, streakDay } from '@/lib/gamification';
 import { legacyUuid, newId } from '@/lib/ids';
 import { defaultReminders, fitMealTimes } from '@/lib/reminders';
+import { shieldId, shieldToUse } from '@/lib/shields';
 import type { Activity, DayLog, FactId, HealthItem, Pet, PetFact, Reminders, Routine, TaskId } from './types';
 
 /** What the server sent in one pull (or a Realtime event). */
@@ -64,6 +65,11 @@ interface PetState {
   setReminders: (patch: Partial<Reminders>) => void;
   tapTask: (task: TaskId) => void;
   markHealthDone: (id: string) => void;
+  /**
+   * Covers yesterday with a streak shield when it broke a live streak and one is in stock.
+   * Returns the streak length it saved (through the shielded day), or null.
+   */
+  applyShieldIfNeeded: (plus: boolean) => Promise<number | null>;
   /** empty value forgets the fact */
   setFact: (id: FactId, value: string) => void;
   /** after a push: drops facts that weren't edited again while the push was in flight */
@@ -128,7 +134,7 @@ function mergeHealth(local: HealthItem[], remote: HealthItem[]): HealthItem[] {
 
 export const usePetStore = create<PetState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...initial,
 
       completeOnboarding: (pet, routine, reminders, health) =>
@@ -186,6 +192,41 @@ export const usePetStore = create<PetState>()(
             pendingBadge: fresh[0] ?? s.pendingBadge,
           };
         }),
+
+      applyShieldIfNeeded: async (plus) => {
+        const s = get();
+        if (!s.onboarded) return null;
+        const day = shieldToUse(s.logs, s.routine.meals, dateKey(), plus);
+        if (!day) return null;
+        const id = await shieldId(s.cloudPetId, day);
+        let saved: number | null = null;
+        set((cur) => {
+          // Another call (or another phone, through sync) may have covered the day meanwhile.
+          if (cur.activities[id] || streakDay(cur.logs[day], cur.routine.meals)) return {};
+          const shield: Activity = {
+            id,
+            kind: 'shield',
+            healthItemId: null,
+            day,
+            createdAt: new Date().toISOString(),
+            deletedAt: null,
+            userId: null,
+          };
+          const activities = { ...cur.activities, [id]: shield };
+          const { logs, xp } = derive(activities, cur.routine.meals);
+          const fresh = unlockNew(cur.badges, logs, cur.health, cur.routine.meals);
+          saved = countRun(logs, day, (l) => streakDay(l, cur.routine.meals));
+          return {
+            activities,
+            logs,
+            xp,
+            outbox: queue(cur.outbox, [id]),
+            badges: [...cur.badges, ...fresh],
+            pendingBadge: fresh[0] ?? cur.pendingBadge,
+          };
+        });
+        return saved;
+      },
 
       setFact: (id, value) =>
         set((s) => ({

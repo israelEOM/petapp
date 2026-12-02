@@ -56,14 +56,25 @@ async function push(petId: string) {
   if (!supabase) return;
   const { outbox, activities, badges } = usePetStore.getState();
   const sent = { ...outbox };
-  const rows = Object.keys(sent)
+  const all = Object.keys(sent)
     .map((id) => activities[id])
     .filter(Boolean)
     .map((a) => toRow(petId, a));
+  const rows = all.filter((r) => r.kind !== 'shield');
+  const shields = all.filter((r) => r.kind === 'shield');
   for (let i = 0; i < rows.length; i += PAGE) {
     const { error } = await supabase.from('activities').upsert(rows.slice(i, i + PAGE), { onConflict: 'id' });
     // No permission (viewer, sitter whose time ended): retrying would never succeed, so drop them.
     if (error && error.code !== '42501') throw error;
+  }
+  // Shields go on their own: a server that doesn't accept the 'shield' kind yet must not hold back
+  // the rest. They stay in the outbox and retry on the next sync.
+  if (shields.length) {
+    const { error } = await supabase.from('activities').upsert(shields, { onConflict: 'id' });
+    if (error && error.code !== '42501') {
+      console.warn('[sync] streak shields not accepted by the server yet', error.message);
+      for (const r of shields) delete sent[r.id];
+    }
   }
   if (Object.keys(sent).length) usePetStore.getState().markPushed(sent);
 

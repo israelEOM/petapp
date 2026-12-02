@@ -15,14 +15,15 @@ export function deriveLogs(activities: Record<string, Activity>, meals: number):
   for (const a of Object.values(activities)) {
     if (!isLive(a) || a.kind === 'health') continue;
     const log = (logs[a.day] ??= emptyLog());
-    if (a.kind === 'food') log.food += 1;
+    if (a.kind === 'shield') log.shield = true;
+    else if (a.kind === 'food') log.food += 1;
     else log[a.kind] = true;
   }
   for (const log of Object.values(logs)) log.bonus = isComplete(log, meals);
   return logs;
 }
 
-/** +10 per task (meals count up to the daily goal), +40 per complete day, +30 per health dose. */
+/** +10 per task (meals count up to the daily goal), +40 per complete day, +30 per health dose; shields earn nothing. */
 export function deriveXp(activities: Record<string, Activity>, meals: number): number {
   let xp = 0;
   for (const log of Object.values(deriveLogs(activities, meals))) {

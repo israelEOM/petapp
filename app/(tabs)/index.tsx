@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -8,7 +8,7 @@ import { PetAvatar } from '@/components/PetAvatar';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { dateKey, formatShort } from '@/lib/dates';
-import { XP, completedTasks, countRun, emptyLog, isComplete } from '@/lib/gamification';
+import { XP, completedTasks, countRun, emptyLog, isComplete, streakDay } from '@/lib/gamification';
 import { dueLabel, healthIcon, healthStatus, sortByDue } from '@/lib/health';
 import { TASK_ACTION, type MascotAction, useMascot } from '@/lib/mascot';
 import { de, petSubtitle } from '@/lib/pet';
@@ -20,6 +20,7 @@ import { firstName, useFamily } from '@/store/useFamily';
 import { useSession } from '@/store/useSession';
 import type { DayLog, TaskId } from '@/store/types';
 import { usePetStore } from '@/store/usePetStore';
+import { useIsPlus } from '@/store/usePlus';
 import { colors, fonts, radius } from '@/theme';
 
 const TASKS: { id: TaskId; label: string; icon: IconName; tint: string }[] = [
@@ -58,6 +59,24 @@ export default function Today() {
   const bubble = useMascot((s) => s.bubble);
   const reactMascot = useMascot((s) => s.react);
   const [bursts, setBursts] = useState<Record<TaskId, number>>({ food: 0, water: 0, walk: 0, play: 0 });
+  const plus = useIsPlus();
+  const canLog = access.canLog;
+
+  // Yesterday broke the streak and a shield is in stock: use it and tell the owner.
+  useFocusEffect(
+    useCallback(() => {
+      if (!canLog) return;
+      // Pipoca's reactions are global, so the bubble may land even if the user already left the tab.
+      usePetStore
+        .getState()
+        .applyShieldIfNeeded(plus)
+        .then((n) => {
+          if (n === null) return;
+          haptic.success();
+          reactMascot('celebrate', { bubble: 'Usei um escudo e salvei nossa sequência de ' + n + ' dias!' });
+        });
+    }, [plus, canLog, reactMascot]),
+  );
 
   if (!pet) return null;
 
@@ -65,7 +84,7 @@ export default function Today() {
   const log = { ...emptyLog(), ...logs[today] };
   const count = completedTasks(log, meals);
   const allDone = count === 4;
-  const streak = countRun(logs, today, (l) => isComplete(l, meals));
+  const streak = countRun(logs, today, (l) => streakDay(l, meals));
   const next = sortByDue(health, today)[0];
   const todayList = access.shared ? todays(activities, today) : [];
   const weekday = new Date().getDay();

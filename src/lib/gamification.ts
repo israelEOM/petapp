@@ -38,6 +38,11 @@ export function isComplete(log: DayLog | undefined, meals: number): boolean {
   return completedTasks(log, meals) === 4;
 }
 
+/** A day that keeps the streak going: all 4 tasks done, or covered by a streak shield. */
+export function streakDay(log: DayLog | undefined, meals: number): boolean {
+  return isComplete(log, meals) || !!log?.shield;
+}
+
 /** Consecutive days passing `test`, counting today if it passes, otherwise ending yesterday. */
 export function countRun(
   logs: Record<string, DayLog>,
@@ -88,7 +93,7 @@ export function badgeContext(
 ): BadgeContext {
   const all = Object.values(logs);
   return {
-    streak: countRun(logs, today, (l) => isComplete(l, meals)),
+    streak: countRun(logs, today, (l) => streakDay(l, meals)),
     playStreak: countRun(logs, today, (l) => !!l?.play),
     totalWalks: all.filter((l) => l.walk).length,
     completeDays: all.filter((l) => isComplete(l, meals)).length,
@@ -96,10 +101,10 @@ export function badgeContext(
   };
 }
 
-/** Longest run of consecutive complete days ever logged. */
+/** Longest run of consecutive streak days (complete or shielded) ever logged. */
 export function bestStreak(logs: Record<string, DayLog>, meals: number): number {
   const days = Object.keys(logs)
-    .filter((k) => isComplete(logs[k], meals))
+    .filter((k) => streakDay(logs[k], meals))
     .sort();
   let best = 0;
   let run = 0;

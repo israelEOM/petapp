@@ -11,7 +11,8 @@ import { reactMascot } from '@/lib/mascot';
 import { Mascot } from '@/components/Mascot';
 import { ReadingCard } from '@/components/ReadingCard';
 import { READING_UNLOCK_LEVEL, readingFor } from '@/lib/reading';
-import { BADGES, bestStreak, countRun, isComplete, levelInfo } from '@/lib/gamification';
+import { BADGES, bestStreak, countRun, isComplete, levelInfo, streakDay } from '@/lib/gamification';
+import { SHIELD_CAP, shieldStock } from '@/lib/shields';
 import { signOut } from '@/lib/auth';
 import { de } from '@/lib/pet';
 import { confirmDestructive } from '@/lib/platform';
@@ -43,7 +44,9 @@ export default function Achievements() {
 
   const today = dateKey();
   const level = levelInfo(xp);
-  const streak = countRun(logs, today, (l) => isComplete(l, meals));
+  const streak = countRun(logs, today, (l) => streakDay(l, meals));
+  const shields = shieldStock(logs, meals, today, isPlus);
+  const shieldCap = isPlus ? SHIELD_CAP.plus : SHIELD_CAP.free;
   const record = Math.max(streak, bestStreak(logs, meals));
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
@@ -102,6 +105,7 @@ export default function Achievements() {
         <View style={styles.week}>
           {week.map((day) => {
             const complete = isComplete(logs[day], meals);
+            const shielded = !complete && !!logs[day]?.shield;
             const isToday = day === today;
             const weekday = WEEKDAY[new Date(`${day}T12:00:00`).getDay()];
             return (
@@ -109,15 +113,38 @@ export default function Achievements() {
                 key={day}
                 style={styles.day}
                 accessible
-                accessibilityLabel={`${isToday ? 'Hoje' : day}: ${complete ? 'dia completo' : 'incompleto'}`}
+                accessibilityLabel={`${isToday ? 'Hoje' : day}: ${complete ? 'dia completo' : shielded ? 'salvo por um escudo' : 'incompleto'}`}
               >
-                <View style={[styles.dot, complete && styles.dotOn, isToday && styles.dotToday]}>
+                <View style={[styles.dot, complete && styles.dotOn, shielded && styles.dotShield, isToday && styles.dotToday]}>
                   {complete && <Icon name="check" size={16} color={colors.ink} strokeWidth={3} />}
+                  {shielded && <Icon name="shield" size={16} color={colors.primary} strokeWidth={2.6} />}
                 </View>
                 <Text style={[styles.dayLabel, isToday && { color: colors.ink }]}>{weekday}</Text>
               </View>
             );
           })}
+        </View>
+      </View>
+
+      <View style={[styles.card, styles.shieldCard]}>
+        <View style={styles.shieldIcon} aria-hidden>
+          <Icon name="shield" size={24} color={colors.primary} strokeWidth={2.4} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.shieldTitle}>
+            Escudos: {shields} de {shieldCap}
+          </Text>
+          <Text style={styles.shieldHint}>Um escudo salva a sequência quando um dia fica para trás.</Text>
+          {!isPlus && (
+            <Pressable
+              onPress={() => router.push({ pathname: '/plus', params: { reason: 'shield' } })}
+              accessibilityRole="link"
+              hitSlop={8}
+              style={styles.shieldLink}
+            >
+              <Text style={styles.shieldLinkText}>Ganhe mais com o Pipoca Plus</Text>
+            </Pressable>
+          )}
         </View>
       </View>
 
@@ -295,6 +322,19 @@ const styles = StyleSheet.create({
   streakHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
   record: { fontFamily: fonts.bold, fontSize: 13, color: colors.muted },
+  shieldCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  shieldIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.purpleSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shieldTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  shieldHint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
+  shieldLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  shieldLinkText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: 6 },
   dot: {
@@ -306,6 +346,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dotOn: { backgroundColor: colors.yellow },
+  dotShield: { backgroundColor: colors.purpleSoft },
   dotToday: { borderWidth: 2, borderColor: colors.ink },
   dayLabel: { fontFamily: fonts.black, fontSize: 12, color: colors.muted },
   section: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },

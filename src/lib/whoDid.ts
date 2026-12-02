@@ -43,6 +43,7 @@ export function describe(a: Activity, who: string, health: HealthItem[]): string
     const item = health.find((h) => h.id === a.healthItemId);
     return `${who} registrou ${item?.name ?? 'um cuidado de saúde'}`;
   }
+  if (a.kind === 'shield') return `${who} usou um escudo e salvou a sequência`;
   return `${who} ${VERB[a.kind]}`;
 }
 

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
+import { SceneVignette } from '@/components/PipocaScene';
 import { Screen } from '@/components/Screen';
 import { PLANS, TRIAL_DAYS, type Plan } from '@/lib/paywall';
 import { haptic } from '@/lib/platform';
@@ -24,10 +25,12 @@ export default function Paywall() {
   const go = () => router.replace('/onboarding/done');
 
   return (
-    <Screen scroll background={colors.primary} statusBar="light" contentStyle={styles.content}>
-      <Pressable onPress={() => setCheer((c) => c + 1)} accessibilityRole="button" accessibilityLabel="Pipoca">
-        <Mascot size={150} mood="happy" action="celebrate" actionKey={cheer} shadow={false} />
-      </Pressable>
+    <Screen scroll contentStyle={styles.content}>
+      <SceneVignette scene="jardim" height={160}>
+        <Pressable onPress={() => setCheer((c) => c + 1)} accessibilityRole="button" accessibilityLabel="Pipoca">
+          <Mascot size={132} mood="happy" action="celebrate" actionKey={cheer} shadow={false} />
+        </Pressable>
+      </SceneVignette>
 
       <View style={styles.copy}>
         <Text style={styles.kicker}>
@@ -71,7 +74,7 @@ export default function Paywall() {
       <View style={{ flex: 1 }} />
 
       <View style={styles.actions}>
-        <Button label={`Começar ${TRIAL_DAYS} dias grátis`} variant="yellow" onPress={go} />
+        <Button label={`Começar ${TRIAL_DAYS} dias grátis`} onPress={go} />
         <Pressable onPress={go} accessibilityRole="button" hitSlop={8} style={styles.skip}>
           <Text style={styles.skipText}>Agora não</Text>
         </Pressable>
@@ -84,18 +87,18 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   content: { alignItems: 'center', paddingTop: 24, gap: 18 },
   copy: { alignItems: 'center', gap: 8 },
-  kicker: { fontFamily: fonts.black, fontSize: 12, letterSpacing: 1, color: colors.yellow, textAlign: 'center' },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: '#FFFFFF', textAlign: 'center', maxWidth: 320 },
+  kicker: { fontFamily: fonts.black, fontSize: 12, letterSpacing: 1, color: colors.primary, textAlign: 'center' },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: colors.ink, textAlign: 'center', maxWidth: 320 },
   plans: { alignSelf: 'stretch', gap: 12 },
-  plan: { backgroundColor: '#FFFFFF', borderRadius: radius.lg - 6, padding: 16, gap: 8, borderWidth: 3, borderColor: 'transparent' },
-  planOn: { borderColor: colors.yellow },
-  planHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  plan: { backgroundColor: colors.card, borderRadius: radius.lg - 6, padding: 16, gap: 8, borderWidth: 2, borderColor: colors.border },
+  planOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  planHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 4 },
   planName: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   planPrice: { fontFamily: fonts.black, fontSize: 15, color: colors.primary },
   perk: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   perkText: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   actions: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
   skip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  skipText: { fontFamily: fonts.bold, fontSize: 15, color: '#FFFFFF' },
-  fine: { fontFamily: fonts.body, fontSize: 12, color: '#DCD4FF', textAlign: 'center' },
+  skipText: { fontFamily: fonts.bold, fontSize: 15, color: colors.primary },
+  fine: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'center' },
 });

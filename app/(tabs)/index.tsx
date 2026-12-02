@@ -1,11 +1,13 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
+import { usePipocaScene } from '@/components/PipocaScene';
 import { PetAvatar } from '@/components/PetAvatar';
 import { ProgressBar } from '@/components/ProgressBar';
+import { ScenePicker } from '@/components/ScenePicker';
 import { Screen } from '@/components/Screen';
 import { dateKey, formatShort } from '@/lib/dates';
 import { XP, completedTasks, countRun, emptyLog, isComplete } from '@/lib/gamification';
@@ -20,7 +22,7 @@ import { firstName, useFamily } from '@/store/useFamily';
 import { useSession } from '@/store/useSession';
 import type { DayLog, TaskId } from '@/store/types';
 import { usePetStore } from '@/store/usePetStore';
-import { colors, fonts, radius } from '@/theme';
+import { colors, fonts, radius, sceneColors, type SceneColors } from '@/theme';
 
 const TASKS: { id: TaskId; label: string; icon: IconName; tint: string }[] = [
   { id: 'food', label: 'Comida', icon: 'bowl', tint: colors.orangeSoft },
@@ -59,6 +61,13 @@ export default function Today() {
   const reactMascot = useMascot((s) => s.react);
   const [bursts, setBursts] = useState<Record<TaskId, number>>({ food: 0, water: 0, walk: 0, play: 0 });
 
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const { night, refresh } = usePipocaScene();
+  const { height, fontScale } = useWindowDimensions();
+  const palette = night ? sceneColors.night : sceneColors.day;
+  const stageHeight = Math.min(268, Math.max(185, height * 0.36 - 63));
+  useFocusEffect(refresh);
+
   if (!pet) return null;
 
   const today = dateKey();
@@ -73,10 +82,11 @@ export default function Today() {
   const sitterEnd = access.me?.role === 'sitter' && access.me.expiresAt ? formatShort(dateKey(new Date(access.me.expiresAt))) : null;
 
   const defaultBubble =
-    count === 0 ? `Oi! Bora cuidar ${de(pet)} ${pet.name} hoje?` : allDone ? 'Dia perfeito! Até amanhã.' : 'Tá ficando bom, continua!';
+    night ? `Boa noite, ${pet.name}!` : count === 0 ? `Oi! Bora cuidar ${de(pet)} ${pet.name} hoje?` : allDone ? 'Dia perfeito! Até amanhã.' : 'Tá ficando bom, continua!';
 
   const react = (action: MascotAction, text: string) => reactMascot(action, { bubble: text });
   const anyOverdue = health.some((h) => healthStatus(h, today).kind === 'overdue');
+  const idleMood = allDone && !night ? 'happy' : anyOverdue ? 'worried' : night ? 'sleepy' : 'neutral';
 
   const onTap = (id: TaskId, confirmedFeed = false) => {
     if (readOnly) {
@@ -153,14 +163,14 @@ export default function Today() {
   };
 
   return (
-    <Screen scroll edges={['top']}>
-      <View style={styles.header}>
+    <Screen scroll edges={['top']} background="transparent" statusBar={night ? 'light' : 'dark'} contentStyle={styles.content}>
+      <View style={[styles.header, fontScale >= 1.5 && styles.wrappingHeader]}>
         <PetAvatar name={pet.name} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.petName} accessibilityRole="header">
+        <View style={styles.petDetails}>
+          <Text style={[styles.petName, { color: palette.ink }]} accessibilityRole="header">
             {pet.name}
           </Text>
-          <Text style={styles.petSub}>{petSubtitle(pet)}</Text>
+          <Text style={[styles.petSub, { color: palette.ink }]}>{petSubtitle(pet)}</Text>
         </View>
         <View style={styles.streak} accessibilityLabel={`Sequência de ${streak} ${streak === 1 ? 'dia' : 'dias'}`}>
           <Icon name="flame" size={18} color="#C2570C" strokeWidth={2.2} />
@@ -169,30 +179,39 @@ export default function Today() {
           </Text>
         </View>
         <Pressable
+          onPress={() => { haptic.light(); setPickerOpen(true); }}
+          accessibilityRole="button"
+          accessibilityLabel="Trocar fundo do Pipoca"
+          accessibilityState={{ expanded: pickerOpen }}
+          style={({ pressed }) => [styles.headerButton, { backgroundColor: palette.icon }, pressed && styles.pressed]}
+        >
+          <Icon name="picture" size={20} />
+        </Pressable>
+        <Pressable
           onPress={() => router.push('/reminders')}
           accessibilityRole="button"
           accessibilityLabel={remindersOn ? 'Lembretes' : 'Lembretes, desativados'}
           hitSlop={4}
-          style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.headerButton, { backgroundColor: palette.icon }, pressed && styles.pressed]}
         >
           <Icon name="bell" size={20} color={remindersOn ? colors.primary : colors.muted} strokeWidth={2.2} />
         </Pressable>
       </View>
 
-      <View style={styles.mascotCard}>
+      <View style={[styles.stage, { minHeight: stageHeight }]}>
         <View style={styles.bubble} accessibilityLiveRegion="polite">
           <Text style={styles.bubbleText}>{bubble ?? defaultBubble}</Text>
         </View>
         <Pressable onPress={() => router.push('/pipoca')} accessibilityRole="button" accessibilityLabel="Ver o que o Pipoca sabe" hitSlop={4}>
-          <Mascot size={150} follow night mood={allDone ? 'happy' : anyOverdue ? 'worried' : 'neutral'} />
+          <Mascot size={150} follow mood={idleMood} />
         </Pressable>
-        <View style={styles.bond}>
-          <View style={styles.bondRow}>
-            <Text style={styles.bondLabel}>Vínculo de hoje</Text>
-            <Text style={styles.bondLabel}>{count}/4</Text>
-          </View>
-          <ProgressBar progress={count / 4} accessibilityLabel={`Vínculo de hoje: ${count} de 4`} />
+      </View>
+      <View style={[styles.bond, { backgroundColor: palette.surface }]}>
+        <View style={styles.bondRow}>
+          <Text style={[styles.bondLabel, { color: palette.ink }]}>Vínculo de hoje</Text>
+          <Text style={[styles.bondLabel, { color: palette.ink }]}>{count}/4</Text>
         </View>
+        <ProgressBar progress={count / 4} height={7} trackColor={palette.track} fillColor={palette.progress} accessibilityLabel={`Vínculo de hoje: ${count} de 4`} />
       </View>
 
       {removed ? (
@@ -213,6 +232,7 @@ export default function Today() {
         </View>
       ) : null}
 
+      <Text accessibilityRole="header" style={[styles.section, { color: palette.ink }, night && styles.nightHeading]}>Cuidados de hoje</Text>
       <View style={styles.grid}>
         {TASKS.map((t) => (
           <TaskCard
@@ -220,6 +240,8 @@ export default function Today() {
             label={t.label}
             icon={t.icon}
             tint={t.tint}
+            palette={palette}
+            wide={fontScale >= 1.6}
             sub={taskSub(t.id)}
             done={isTaskDone(t.id, log, meals)}
             partial={t.id === 'food' && log.food > 0 && log.food < meals}
@@ -230,17 +252,17 @@ export default function Today() {
       </View>
 
       {access.shared && (
-        <View style={styles.dayCard}>
-          <Text style={styles.dayTitle}>Hoje na família</Text>
+        <View style={[styles.dayCard, { backgroundColor: palette.surface }]}>
+          <Text style={[styles.dayTitle, { color: palette.ink }]}>Hoje na família</Text>
           {todayList.length === 0 ? (
-            <Text style={styles.dayEmpty}>Ninguém registrou nada ainda hoje.</Text>
+            <Text style={[styles.dayEmpty, { color: palette.muted }]}>Ninguém registrou nada ainda hoje.</Text>
           ) : (
             todayList.slice(0, 8).map((a) => (
               <View key={a.id} style={styles.dayRow}>
-                <Text style={styles.dayText} numberOfLines={1}>
+                <Text style={[styles.dayText, { color: palette.ink }]} numberOfLines={1}>
                   {describe(a, whoName(a, members, myId), health)}
                 </Text>
-                <Text style={styles.dayTime}>{timeOf(a.createdAt)}</Text>
+                <Text style={[styles.dayTime, { color: palette.muted }]}>{timeOf(a.createdAt)}</Text>
               </View>
             ))
           )}
@@ -252,18 +274,19 @@ export default function Today() {
           onPress={() => router.push('/(tabs)/health')}
           accessibilityRole="button"
           accessibilityHint="Abre a aba Saúde"
-          style={({ pressed }) => [styles.nextCard, pressed && { opacity: 0.8 }]}
+          style={({ pressed }) => [styles.nextCard, { backgroundColor: palette.surface }, pressed && { opacity: 0.8 }]}
         >
           <View style={styles.nextIcon}>
             <Icon name={healthIcon(next.item.id)} size={20} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.nextTitle}>{next.item.name}</Text>
-            <Text style={[styles.nextSub, next.status.kind === 'overdue' && styles.nextSubWarn]}>{dueLabel(next.status)}</Text>
+            <Text style={[styles.nextTitle, { color: palette.ink }]}>{next.item.name}</Text>
+            <Text style={[styles.nextSub, { color: next.status.kind === 'overdue' ? palette.warning : palette.muted }, next.status.kind === 'overdue' && styles.nextSubWarn]}>{dueLabel(next.status)}</Text>
           </View>
-          <Icon name="chevron-right" size={20} color={colors.muted} />
+          <Icon name="chevron-right" size={20} color={palette.muted} />
         </Pressable>
       )}
+      <ScenePicker visible={pickerOpen} onClose={() => setPickerOpen(false)} />
     </Screen>
   );
 }
@@ -272,6 +295,8 @@ interface TaskCardProps {
   label: string;
   icon: IconName;
   tint: string;
+  palette: SceneColors;
+  wide: boolean;
   sub: string;
   done: boolean;
   partial: boolean;
@@ -280,7 +305,7 @@ interface TaskCardProps {
   onPress: () => void;
 }
 
-function TaskCard({ label, icon, tint, sub, done, partial, burst, onPress }: TaskCardProps) {
+function TaskCard({ label, icon, tint, palette, wide, sub, done, partial, burst, onPress }: TaskCardProps) {
   const scale = useRef(new Animated.Value(1)).current;
   const float = useRef(new Animated.Value(1)).current;
   const check = useRef(new Animated.Value(done ? 1 : 0)).current;
@@ -299,7 +324,7 @@ function TaskCard({ label, icon, tint, sub, done, partial, burst, onPress }: Tas
     Animated.spring(scale, { toValue, friction: 5, tension: 300, useNativeDriver: nativeDriver }).start();
 
   return (
-    <Animated.View style={[styles.taskWrap, { transform: [{ scale }] }]}>
+    <Animated.View style={[styles.taskWrap, wide && styles.taskFull, { transform: [{ scale }] }]}>
       <Pressable
         onPress={onPress}
         onPressIn={() => springTo(0.95)}
@@ -309,17 +334,22 @@ function TaskCard({ label, icon, tint, sub, done, partial, burst, onPress }: Tas
         accessibilityState={{ checked: done }}
         style={[
           styles.task,
-          { backgroundColor: done ? colors.primarySoft : tint, borderColor: done ? colors.primary : partial ? '#C9BEF5' : 'transparent' },
+          { backgroundColor: palette.surface, borderColor: done ? palette.progress : partial ? palette.partial : palette.border },
         ]}
       >
         <View style={styles.taskTop}>
-          <Icon name={icon} size={28} />
-          <Animated.View style={{ opacity: check, transform: [{ scale: check }] }}>
-            <Icon name="check" size={22} color={colors.primary} strokeWidth={3} />
-          </Animated.View>
+          <View style={[styles.taskIcon, { backgroundColor: tint }]}>
+            <Icon name={icon} size={19} />
+          </View>
+          <View style={[styles.taskState, { backgroundColor: done ? palette.selected : colors.locked }]}>
+            {!done && <Icon name="plus" size={15} />}
+            <Animated.View style={[styles.taskCheck, { opacity: check, transform: [{ scale: check }] }]}>
+              <Icon name="check" size={16} color={palette.selectedInk} strokeWidth={3} />
+            </Animated.View>
+          </View>
         </View>
-        <Text style={styles.taskLabel}>{label}</Text>
-        <Text style={styles.taskSub}>{sub}</Text>
+        <Text style={[styles.taskLabel, { color: palette.ink }]}>{label}</Text>
+        <Text style={[styles.taskSub, { color: palette.muted }]}>{sub}</Text>
       </Pressable>
 
       <Animated.Text
@@ -327,6 +357,7 @@ function TaskCard({ label, icon, tint, sub, done, partial, burst, onPress }: Tas
         aria-hidden
         style={[
           styles.xp,
+          { color: palette.ink },
           {
             opacity: float.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
             transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -36] }) }],
@@ -340,20 +371,24 @@ function TaskCard({ label, icon, tint, sub, done, partial, burst, onPress }: Tas
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, gap: 9 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  wrappingHeader: { flexWrap: 'wrap' },
+  petDetails: { flex: 1, minWidth: 60 },
+  pressed: { opacity: 0.65 },
   petName: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
   petSub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   streak: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 3,
     backgroundColor: colors.yellowSoft,
-    paddingHorizontal: 12,
+    paddingHorizontal: 7,
     paddingVertical: 8,
     borderRadius: 999,
     minHeight: 36,
   },
-  bell: {
+  headerButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -362,38 +397,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   streakText: { fontFamily: fonts.black, fontSize: 14, color: colors.ink },
-  mascotCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: 20,
-    alignItems: 'center',
-    gap: 12,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.06,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
-  },
+  stage: { alignItems: 'center', justifyContent: 'space-between', gap: 7, paddingTop: 15, paddingBottom: 6 },
   bubble: {
     // above Pipoca, whose jumps can rise past the top of his box
     zIndex: 2,
     elevation: 3,
-    alignSelf: 'flex-start',
-    marginLeft: 24,
-    maxWidth: '85%',
-    backgroundColor: colors.ink,
+    alignSelf: 'center',
+    maxWidth: '92%',
+    backgroundColor: colors.card,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderBottomRightRadius: 18,
-    borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: 18,
   },
-  bubbleText: { fontFamily: fonts.bold, fontSize: 15, color: '#FFFFFF' },
-  bond: { alignSelf: 'stretch', gap: 6 },
+  bubbleText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink, textAlign: 'center' },
+  bond: { alignSelf: 'stretch', gap: 5, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 8 },
+  section: { fontFamily: fonts.display, fontSize: 19 },
+  nightHeading: { alignSelf: 'flex-start', backgroundColor: '#27283BF5', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9 },
   bondRow: { flexDirection: 'row', justifyContent: 'space-between' },
   bondLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   notice: { backgroundColor: colors.yellowSoft, borderRadius: radius.md, padding: 14, gap: 4 },
   noticeTitle: { fontFamily: fonts.black, fontSize: 15, color: colors.ink },
   noticeText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.ink },
@@ -404,8 +429,12 @@ const styles = StyleSheet.create({
   dayText: { flex: 1, fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   dayTime: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   taskWrap: { width: '47%', flexGrow: 1 },
-  task: { borderRadius: 22, borderWidth: 2, padding: 14, gap: 8, minHeight: 112 },
+  taskFull: { width: '100%' },
+  task: { borderRadius: 16, borderWidth: 1, padding: 9, gap: 2, minHeight: 80 },
   taskTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  taskIcon: { width: 29, height: 29, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  taskState: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  taskCheck: { position: 'absolute' },
   taskLabel: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
   taskSub: { fontFamily: fonts.body, fontSize: 12, color: colors.subtle },
   xp: {
@@ -436,5 +465,5 @@ const styles = StyleSheet.create({
   },
   nextTitle: { fontFamily: fonts.black, fontSize: 14, color: colors.ink },
   nextSub: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
-  nextSubWarn: { fontFamily: fonts.bold, color: '#A33A12' },
+  nextSubWarn: { fontFamily: fonts.bold },
 });

@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
+import { SceneVignette } from '@/components/PipocaScene';
 import { Screen } from '@/components/Screen';
 import { appleAvailable, AuthError, googleEnabled, signInWithApple, signInWithGoogle } from '@/lib/auth';
 import { de } from '@/lib/pet';
@@ -67,7 +68,9 @@ export default function SignIn() {
         </Pressable>
       </View>
 
-      <Mascot size={128} mood="happy" action="wave" actionKey={1} />
+      <SceneVignette height={160}>
+        <Mascot size={128} mood="happy" action="wave" actionKey={1} />
+      </SceneVignette>
 
       <View style={styles.copy}>
         <Text style={styles.title} accessibilityRole="header">

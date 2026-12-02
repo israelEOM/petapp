@@ -9,6 +9,7 @@ import { startPushSync } from '@/lib/pushSync';
 import { ReminderSync } from '@/lib/useReminderSync';
 import { startSessionSync } from '@/store/useSession';
 import { useHydrated } from '@/store/usePetStore';
+import { useScenePreferences } from '@/store/useScenePreferences';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -23,8 +24,9 @@ export default function RootLayout() {
     Nunito_800ExtraBold,
   });
   const hydrated = useHydrated();
+  const sceneReady = useScenePreferences((s) => s.ready);
   // A font failure shouldn't brick the app: fall back to system fonts.
-  const ready = hydrated && (fontsLoaded || !!fontError);
+  const ready = hydrated && sceneReady && (fontsLoaded || !!fontError);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

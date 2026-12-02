@@ -77,7 +77,7 @@ export default function Health() {
       {top && (
         <View style={styles.hero}>
           <View style={styles.heroTop}>
-            <Text style={styles.kicker}>PRÓXIMO CUIDADO</Text>
+            <Text style={styles.kicker}>Próximo cuidado</Text>
             <Mascot size={72} follow shadow={false} mood={top.status.kind === 'overdue' ? 'worried' : 'neutral'} />
           </View>
           <View style={styles.heroRow}>
@@ -91,7 +91,7 @@ export default function Health() {
           </View>
           {top.item.lastDate === today ? (
             <View style={styles.heroDone} accessibilityLiveRegion="polite">
-              <Icon name="check" size={20} color={colors.yellow} strokeWidth={3} />
+              <Icon name="check" size={20} color={colors.primary} strokeWidth={3} />
               <Text style={styles.heroDoneText}>Registrado hoje · +{XP.health} XP</Text>
             </View>
           ) : !canLog ? null : (
@@ -174,9 +174,9 @@ export default function Health() {
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   subtitle: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
-  hero: { backgroundColor: colors.ink, borderRadius: radius.lg - 2, padding: 20, gap: 14 },
-  kicker: { fontFamily: fonts.black, fontSize: 12, letterSpacing: 1, color: colors.yellow },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -12, marginBottom: -14 },
+  hero: { backgroundColor: colors.yellowSoft, borderRadius: radius.lg - 2, padding: 16, gap: 10 },
+  kicker: { fontFamily: fonts.black, fontSize: 13, color: colors.warn, backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -10, marginBottom: -13 },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroIcon: {
     width: 52,
@@ -186,18 +186,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroName: { fontFamily: fonts.display, fontSize: 22, color: '#FFFFFF' },
-  heroDue: { fontFamily: fonts.body, fontSize: 14, color: '#D6D2EE' },
+  heroName: { fontFamily: fonts.display, fontSize: 24, color: colors.ink },
+  heroDue: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   heroButton: {
     minHeight: 48,
     borderRadius: radius.sm,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroButtonText: { fontFamily: fonts.black, fontSize: 15, color: colors.ink },
+  heroButtonText: { fontFamily: fonts.black, fontSize: 15, color: '#FFFFFF' },
   heroDone: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  heroDoneText: { fontFamily: fonts.black, fontSize: 15, color: colors.yellow },
+  heroDoneText: { fontFamily: fonts.black, fontSize: 15, color: colors.primary },
   section: { fontFamily: fonts.display, fontSize: 19, color: colors.ink, marginTop: 4 },
   list: { backgroundColor: colors.card, borderRadius: radius.md + 4, paddingHorizontal: 16, paddingVertical: 4 },
   rowWrap: { paddingVertical: 4 },

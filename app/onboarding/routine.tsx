@@ -46,7 +46,7 @@ export default function RoutineStep() {
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Refeições por dia</Text>
+            <Text style={styles.cardTitle} accessibilityRole="header">Refeições por dia</Text>
             <Text style={styles.cardHint}>Cada refeição conta no dia</Text>
           </View>
           <View style={styles.stepper}>
@@ -61,7 +61,7 @@ export default function RoutineStep() {
 
       <View style={styles.card}>
         <View>
-          <Text style={styles.cardTitle}>Meta de passeio</Text>
+          <Text style={styles.cardTitle} accessibilityRole="header">Meta de passeio</Text>
           <Text style={styles.cardHint}>Por dia</Text>
         </View>
         <View style={styles.walks} accessibilityRole="radiogroup">
@@ -113,9 +113,9 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   subtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: radius.md + 4, padding: 16, gap: 14 },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  cardTitle: { fontFamily: fonts.black, fontSize: 16, color: colors.ink },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md + 4, padding: 16, gap: 14 },
+  rowBetween: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  cardTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   cardHint: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   stepButton: {

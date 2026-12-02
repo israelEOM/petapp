@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
+import { SceneVignette } from '@/components/PipocaScene';
 import { NotificationPreview } from '@/components/NotificationPreview';
 import { OnboardingHeader } from '@/components/OnboardingHeader';
 import { ReminderSettings } from '@/components/ReminderSettings';
@@ -58,7 +59,6 @@ export default function RemindersStep() {
       <OnboardingHeader step={6} />
 
       <View style={styles.heading}>
-        <Mascot size={96} mood="happy" wave />
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={styles.title} accessibilityRole="header">
             Posso te mandar mensagens?
@@ -66,6 +66,10 @@ export default function RemindersStep() {
           <Text style={styles.subtitle}>Eu aviso na hora da comida e antes das vacinas. Dá para mudar depois.</Text>
         </View>
       </View>
+
+      <SceneVignette height={132}>
+        <Mascot size={108} mood="happy" wave />
+      </SceneVignette>
 
       <NotificationPreview
         title="Pipoca"

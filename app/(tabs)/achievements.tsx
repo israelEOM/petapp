@@ -71,21 +71,12 @@ export default function Achievements() {
         </View>
         <ProgressBar
           progress={level.into / level.needed}
-          trackColor="#4330A8"
+          trackColor="#687F68"
           fillColor={colors.yellow}
           accessibilityLabel={`${level.into} de ${level.needed} XP para o próximo nível`}
         />
         <Text style={styles.levelTotal}>{fmt(xp)} XP no total</Text>
       </View>
-
-      {pet && (
-        <ReadingCard
-          reading={readingFor({ ...pet, meals, walkMinutes })}
-          petName={`${de(pet)} ${pet.name}`}
-          unlocked={level.level >= READING_UNLOCK_LEVEL}
-          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL}`}
-        />
-      )}
 
       <View style={styles.card}>
         <View style={styles.streakHead}>
@@ -129,7 +120,7 @@ export default function Achievements() {
               accessible
               accessibilityLabel={`${b.title}. ${on ? b.description : 'Bloqueada'}`}
             >
-              <View style={[styles.badgeIcon, { backgroundColor: on ? BADGE_TINTS[i % BADGE_TINTS.length] : '#E0DDEA' }]}>
+              <View style={[styles.badgeIcon, { backgroundColor: on ? BADGE_TINTS[i % BADGE_TINTS.length] : colors.border }]}>
                 <Icon name={on ? b.icon : 'lock'} size={on ? 30 : 26} color={on ? colors.primary : colors.muted} />
               </View>
               <Text style={[styles.badgeTitle, !on && { color: colors.muted }]}>{b.title}</Text>
@@ -137,6 +128,15 @@ export default function Achievements() {
           );
         })}
       </View>
+
+      {pet && (
+        <ReadingCard
+          reading={readingFor({ ...pet, meals, walkMinutes })}
+          petName={`${de(pet)} ${pet.name}`}
+          unlocked={level.level >= READING_UNLOCK_LEVEL}
+          lockLabel={`Desbloqueia no nível ${READING_UNLOCK_LEVEL}`}
+        />
+      )}
 
       {accountsEnabled && <FamilyCard />}
       {accountsEnabled && <AccountCard />}

@@ -157,7 +157,7 @@ function Field({ label, error, ...input }: TextInputProps & { label: string; err
         accessibilityLabel={label}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        placeholderTextColor="#8E8AA8"
+        placeholderTextColor={colors.muted}
         style={[styles.input, focused && styles.inputFocused, !!error && styles.inputError]}
       />
       {!!error && (
@@ -170,7 +170,7 @@ function Field({ label, error, ...input }: TextInputProps & { label: string; err
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 30, color: colors.ink },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pair: { flexDirection: 'row', gap: 12 },
   field: { gap: 6 },

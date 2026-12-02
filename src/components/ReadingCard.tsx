@@ -6,6 +6,7 @@ import type { Reading } from '@/lib/reading';
 import { colors, fonts, radius } from '@/theme';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
+import { SceneVignette } from './PipocaScene';
 
 interface ReadingCardProps {
   reading: Reading;
@@ -25,10 +26,10 @@ export function ReadingCard({ reading, petName, unlocked, lockLabel }: ReadingCa
   }, [reading.action]);
 
   return (
-    <View style={styles.card} accessible accessibilityLabel={`O jeito ${petName}: ${reading.title}. ${reading.line}`}>
-      <View style={[styles.art, { backgroundColor: reading.tint }]}>
+    <View style={styles.card}>
+      <SceneVignette scene="jardim" height={172}>
         <Mascot size={150} mood="happy" action={reading.action} actionKey={key} />
-      </View>
+      </SceneVignette>
       <View style={styles.body}>
         <Text style={styles.kicker}>O JEITO {petName.toUpperCase()}</Text>
         <Text style={styles.title}>{reading.title}</Text>
@@ -54,14 +55,13 @@ export function ReadingCard({ reading, petName, unlocked, lockLabel }: ReadingCa
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden' },
-  art: { alignItems: 'center', paddingTop: 18, paddingBottom: 6 },
   body: { padding: 20, gap: 8 },
   kicker: { fontFamily: fonts.black, fontSize: 12, letterSpacing: 1, color: colors.primary },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   line: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.ink },
   more: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
   locked: { gap: 8, paddingTop: 6 },
-  ghostLine: { height: 12, borderRadius: 6, backgroundColor: '#ECE8F8', width: '100%' },
+  ghostLine: { height: 12, borderRadius: 6, backgroundColor: colors.line, width: '100%' },
   lockPill: {
     position: 'absolute',
     alignSelf: 'center',

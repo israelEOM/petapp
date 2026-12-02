@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
@@ -24,9 +25,10 @@ export function Screen({
   edges = ['top', 'bottom'],
   contentStyle,
 }: ScreenProps) {
+  const focused = useIsFocused();
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: background }]}>
-      <StatusBar style={statusBar} />
+      {focused && <StatusBar style={statusBar} />}
       {scroll ? (
         <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
@@ -46,6 +48,6 @@ export function Screen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16, gap: 16 },
+  content: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16, gap: 16 },
   grow: { flexGrow: 1 },
 });

@@ -100,7 +100,7 @@ export default function ScheduleScreen() {
           <Icon name="chevron-left" size={22} />
         </Pressable>
         <Text style={styles.title} accessibilityRole="header">
-          Quem faz o quê
+          Escala da semana
         </Text>
       </View>
 
@@ -131,6 +131,7 @@ export default function ScheduleScreen() {
         })}
       </View>
 
+      <Text accessibilityRole="header" style={styles.section}>{WEEKDAYS[day]}</Text>
       <View style={styles.card}>
         {TASKS.map((t, i) => {
           const who = nameOf(assigneeFor(schedule, day, t.id));
@@ -173,9 +174,10 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   lead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
-  days: { flexDirection: 'row', gap: 6 },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   day: {
     flex: 1,
+    minWidth: 44,
     minHeight: 44,
     borderRadius: 14,
     backgroundColor: colors.card,
@@ -187,6 +189,7 @@ const styles = StyleSheet.create({
   dayOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   dayText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   dayTextOn: { color: colors.primary },
+  section: { fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'capitalize' },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.line },

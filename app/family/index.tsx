@@ -130,6 +130,7 @@ export default function FamilyScreen() {
             Quem cuida {pet ? `${de(pet)} ${pet.name}` : 'do pet'}. Todo mundo vê o que os outros registraram, na hora.
           </Text>
 
+          <Text accessibilityRole="header" style={styles.section}>Pessoas</Text>
           <View style={styles.card}>
             {members.map((m, i) => {
               const mine = m.userId === userId;
@@ -170,8 +171,8 @@ export default function FamilyScreen() {
                 <Icon name="calendar" size={20} color={colors.primary} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.name}>Quem faz o quê</Text>
-                <Text style={styles.role}>Escala da semana para cada tarefa</Text>
+                <Text style={styles.name}>Escala da semana</Text>
+                <Text style={styles.role}>Veja quem faz cada tarefa</Text>
               </View>
               <Icon name="chevron-right" size={18} color={colors.muted} />
             </Pressable>
@@ -203,11 +204,12 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.display, fontSize: 28, color: colors.ink },
   lead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
+  section: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   card: { backgroundColor: colors.card, borderRadius: radius.md + 4, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
-  linkRow: { paddingHorizontal: 16 },
-  linkIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  linkRow: { paddingHorizontal: 16, backgroundColor: colors.yellowSoft },
+  linkIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontFamily: fonts.display, fontSize: 17, color: colors.primary },
   name: { fontFamily: fonts.black, fontSize: 16, color: colors.ink },

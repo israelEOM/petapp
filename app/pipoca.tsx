@@ -1,18 +1,22 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
+import { SCENE_IMAGE } from '@/components/sceneImages';
 import { Screen } from '@/components/Screen';
 import { dateKey } from '@/lib/dates';
+import { levelInfo } from '@/lib/gamification';
 import { reactMascot } from '@/lib/mascot';
 import { findPatterns } from '@/lib/patterns';
 import { de } from '@/lib/pet';
+import { SCENES, sceneUnlocked, visibleScene, type SceneId } from '@/lib/scenes';
 import { haptic } from '@/lib/platform';
 import { useAccess } from '@/lib/useAccess';
 import type { FactId } from '@/store/types';
 import { usePetStore } from '@/store/usePetStore';
+import { useIsPlus } from '@/store/usePlus';
 import { colors, fonts, radius } from '@/theme';
 
 const FACTS: { id: FactId; label: string; placeholder: string }[] = [
@@ -39,6 +43,30 @@ export default function PipocaMemory() {
   const hidePattern = usePetStore((s) => s.hidePattern);
   const setReminders = usePetStore((s) => s.setReminders);
   const { canLog } = useAccess();
+  const plus = useIsPlus();
+  const xp = usePetStore((s) => s.xp);
+  const savedScene = usePetStore((s) => s.scene);
+  const setScene = usePetStore((s) => s.setScene);
+  const level = levelInfo(xp).level;
+  const current = visibleScene(savedScene, level, plus);
+  const [sceneHint, setSceneHint] = useState<string | null>(null);
+
+  const pickScene = (id: SceneId) => {
+    const info = SCENES.find((x) => x.id === id);
+    if (!info) return;
+    if (sceneUnlocked(id, level, plus)) {
+      setScene(id);
+      setSceneHint(null);
+      haptic.light();
+      reactMascot('hop');
+    } else if (info.unlock === 'plus') {
+      router.push('/plus?reason=scene');
+    } else {
+      const text = `Chega no nível ${info.unlock.level}!`;
+      setSceneHint(text);
+      reactMascot('perk', { bubble: text });
+    }
+  };
   const [draft, setDraft] = useState<Partial<Record<FactId, string>>>({});
   const [cheer, setCheer] = useState(0);
   const [synced, setSynced] = useState<string[]>([]);
@@ -151,6 +179,44 @@ export default function PipocaMemory() {
         ))}
       </View>
 
+      {canLog && (
+        <View style={{ gap: 10 }}>
+          <Text style={styles.section} accessibilityRole="header">
+            A casinha do Pipoca
+          </Text>
+          <View style={styles.sceneGrid}>
+            {SCENES.map((sc) => {
+              const open = sceneUnlocked(sc.id, level, plus);
+              const lock = sc.unlock === 'plus' ? 'Plus' : `Nível ${sc.unlock.level}`;
+              return (
+                <Pressable
+                  key={sc.id}
+                  onPress={() => pickScene(sc.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={open ? sc.name : `${sc.name}, bloqueado, ${lock}`}
+                  accessibilityState={{ selected: current === sc.id }}
+                  style={({ pressed }) => [styles.sceneCell, pressed && { opacity: 0.7 }]}
+                >
+                  <ImageBackground
+                    source={SCENE_IMAGE[sc.id]}
+                    style={[styles.sceneThumb, current === sc.id && styles.sceneThumbOn]}
+                    imageStyle={{ borderRadius: 18 }}
+                  >
+                    {!open && (
+                      <View style={styles.sceneLock}>
+                        <Text style={styles.sceneLockText}>{lock}</Text>
+                      </View>
+                    )}
+                  </ImageBackground>
+                  <Text style={styles.sceneName}>{sc.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {sceneHint && <Text style={styles.note}>{sceneHint}</Text>}
+        </View>
+      )}
+
       {!canLog && <Text style={styles.note}>Você acompanha este pet, então só pode ler.</Text>}
     </Screen>
   );
@@ -189,5 +255,19 @@ const styles = StyleSheet.create({
   actionPrimary: { backgroundColor: colors.primary },
   actionText: { fontFamily: fonts.black, fontSize: 14, color: colors.primary },
   actionPrimaryText: { fontFamily: fonts.black, fontSize: 14, color: '#FFFFFF' },
+  sceneGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  sceneCell: { width: '47.5%', gap: 6 },
+  sceneThumb: {
+    height: 110,
+    borderRadius: 18,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    borderWidth: 3,
+    borderColor: 'transparent',
+  },
+  sceneThumbOn: { borderColor: colors.primary },
+  sceneLock: { backgroundColor: 'rgba(31,27,58,0.85)', paddingVertical: 6, alignItems: 'center' },
+  sceneLockText: { fontFamily: fonts.black, fontSize: 13, color: '#FFFFFF' },
+  sceneName: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   note: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
 });

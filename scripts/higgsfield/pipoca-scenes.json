@@ -1,0 +1,42 @@
+[
+  {
+    "name": "scene-quintal",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Background only, no characters, soft painted children's book style, warm light, empty ground in the lower centre for a puppy to sit. A sunny backyard with green grass, a small wooden fence and a little kennel. Use the reference image for palette only.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "scene-sala",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Background only, no characters, soft painted children's book style, warm light, empty ground in the lower centre for a puppy to sit. A cozy living room with a soft rug, a sofa and a window with warm light. Use the reference image for palette only.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "scene-parque",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Background only, no characters, soft painted children's book style, warm light, empty ground in the lower centre for a puppy to sit. A city park with trees, a path and a bench under soft daylight. Use the reference image for palette only.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "scene-praia",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Background only, no characters, soft painted children's book style, warm light, empty ground in the lower centre for a puppy to sit. A calm beach with pale sand, gentle waves and a few shells. Use the reference image for palette only.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  },
+  {
+    "name": "scene-neve",
+    "model": "grok",
+    "ref": "art/pipoca/pipoca-master.png",
+    "prompt": "Background only, no characters, soft painted children's book style, warm light, empty ground in the lower centre for a puppy to sit. A snowy winter yard with pine trees and soft falling snow. Use the reference image for palette only.",
+    "aspect_ratio": "1:1",
+    "batch_size": 2
+  }
+]
